@@ -6,7 +6,7 @@ Due: Monday 2026-12-14
 - [x] Scaffolding: git, React + TS + Tailwind, Express + TS, Dockerfiles, compose with Postgres (hardened images)
 
 ## Database
-- [ ] Schema: `tiers` (code, name, price_cents), `tickets` (id, tier_code, status available|held|sold, booking_id, held_until), `bookings` (id, user_id, idempotency_key UNIQUE, status pending|confirmed|failed, total_cents, created_at)
+- [x] Schema: `tiers` (code, name, price_cents), `tickets` (id, tier_code, status available|held|sold, booking_id, held_until), `bookings` (id, user_id, idempotency_key UNIQUE, status pending|confirmed|failed, total_cents, created_at)
 - [ ] Index on `tickets` to make "find available tickets in a tier" fast
 - [ ] Seed: VIP $100, Front Row $50, GA $10 with fixed inventory (e.g. 100 / 500 / 5,000) — state the numbers as an assumption in the README
 - [ ] Run schema + seed on startup (or via an init script) so `docker compose up` works with no manual steps
