@@ -1,30 +1,34 @@
--- Safe to re-run.
+-- Drops and recreates everything; run seed.sql afterwards.
+
+DROP TABLE IF EXISTS tickets, bookings, tiers;
+DROP TYPE IF EXISTS ticket_status, booking_status;
+
+CREATE TYPE ticket_status  AS ENUM ('available', 'held', 'sold');
+CREATE TYPE booking_status AS ENUM ('pending', 'confirmed', 'failed');
 
 -- Prices in integer cents.
-CREATE TABLE IF NOT EXISTS tiers (
+CREATE TABLE tiers (
   code        text    PRIMARY KEY,
   name        text    NOT NULL,
   price_cents integer NOT NULL CHECK (price_cents >= 0)
 );
 
 -- Unique idempotency key: a retry returns the original booking.
-CREATE TABLE IF NOT EXISTS bookings (
-  id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id         text        NOT NULL,
-  idempotency_key text        NOT NULL UNIQUE,
-  status          text        NOT NULL DEFAULT 'pending'
-                              CHECK (status IN ('pending', 'confirmed', 'failed')),
-  total_cents     integer     NOT NULL CHECK (total_cents >= 0),
-  created_at      timestamptz NOT NULL DEFAULT now()
+CREATE TABLE bookings (
+  id              uuid           PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id         text           NOT NULL,
+  idempotency_key text           NOT NULL UNIQUE,
+  status          booking_status NOT NULL DEFAULT 'pending',
+  total_cents     integer        NOT NULL CHECK (total_cents >= 0),
+  created_at      timestamptz    NOT NULL DEFAULT now()
 );
 
 -- One row per ticket: available -> held -> sold.
-CREATE TABLE IF NOT EXISTS tickets (
-  id         bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  tier_code  text        NOT NULL REFERENCES tiers (code),
-  status     text        NOT NULL DEFAULT 'available'
-                         CHECK (status IN ('available', 'held', 'sold')),
-  booking_id uuid        REFERENCES bookings (id),
+CREATE TABLE tickets (
+  id         bigint        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  tier_code  text          NOT NULL REFERENCES tiers (code),
+  status     ticket_status NOT NULL DEFAULT 'available',
+  booking_id uuid          REFERENCES bookings (id),
   held_until timestamptz,
 
   CONSTRAINT tickets_state_consistent CHECK (
@@ -35,11 +39,11 @@ CREATE TABLE IF NOT EXISTS tickets (
 );
 
 -- Available tickets per tier (expired holds are filtered at query time).
-CREATE INDEX IF NOT EXISTS tickets_unsold_by_tier
+CREATE INDEX tickets_unsold_by_tier
   ON tickets (tier_code, id)
   WHERE status <> 'sold';
 
 -- Tickets of a booking.
-CREATE INDEX IF NOT EXISTS tickets_booking_id
+CREATE INDEX tickets_booking_id
   ON tickets (booking_id)
   WHERE booking_id IS NOT NULL;
