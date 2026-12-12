@@ -8,20 +8,20 @@ Due: Monday 2026-12-14
 ## Database
 - [x] Schema: `tiers` (code, name, price_cents), `tickets` (id, tier_code, status available|held|sold, booking_id, held_until), `bookings` (id, user_id, idempotency_key UNIQUE, status pending|confirmed|failed, total_cents, created_at)
 - [x] Index on `tickets` to make "find available tickets in a tier" fast
-- [ ] Seed: VIP $100, Front Row $50, GA $10 with fixed inventory (e.g. 100 / 500 / 5,000) — state the numbers as an assumption in the README
-- [ ] Run schema + seed on startup (or via an init script) so `docker compose up` works with no manual steps
+- [x] Seed: VIP $100, Front Row $50, GA $10 with fixed inventory (e.g. 100 / 500 / 5,000) — state the numbers as an assumption in the README
+- [x] Run schema + seed on startup (or via an init script) so `docker compose up` works with no manual steps
 
 ## Backend
-- [ ] `GET /api/tiers`: each tier with price and remaining count
-- [ ] `POST /api/bookings`: body `{ userId, items: [{ tier, quantity }], simulatePaymentFailure? }`, `Idempotency-Key` header
-  - [ ] Validate input (known tiers, quantity ≥ 1, a sensible per-tier cap)
-  - [ ] Idempotency: insert booking with the key; on conflict, return the existing booking
-  - [ ] Reserve (short transaction): per tier, `SELECT … LIMIT n FOR UPDATE SKIP LOCKED`, counting expired holds as available; mark tickets `held` with `held_until`; if any tier is short, roll back the whole order and return 409
-  - [ ] Mock payment, outside any transaction; succeeds unless `simulatePaymentFailure` is set
-  - [ ] Confirm (short transaction): tickets → `sold`, booking → `confirmed`; on failure tickets → `available`, booking → `failed`
-  - [ ] Server computes the total from its own prices, in integer cents
-  - [ ] Clear error responses: 400 invalid, 409 not enough tickets, 402 payment failed
-- [ ] Code comments explaining how double-booking is prevented (required by the brief)
+- [x] `GET /api/tiers`: each tier with price and remaining count
+- [x] `POST /api/bookings`: body `{ userId, items: [{ tier, quantity }], simulatePaymentFailure? }`, `Idempotency-Key` header
+  - [x] Validate input (known tiers, quantity ≥ 1, a sensible per-tier cap)
+  - [x] Idempotency: insert booking with the key; on conflict, return the existing booking
+  - [x] Reserve (short transaction): per tier, `SELECT … LIMIT n FOR UPDATE SKIP LOCKED`, counting expired holds as available; mark tickets `held` with `held_until`; if any tier is short, roll back the whole order and return 409
+  - [x] Mock payment, outside any transaction; succeeds unless `simulatePaymentFailure` is set
+  - [x] Confirm (short transaction): tickets → `sold`, booking → `confirmed`; on failure tickets → `available`, booking → `failed`
+  - [x] Server computes the total from its own prices, in integer cents
+  - [x] Clear error responses: 400 invalid, 409 not enough tickets, 402 payment failed
+- [x] Code comments explaining how double-booking is prevented (required by the brief)
 
 ## Frontend
 - [ ] Mock user picker (2–3 hardcoded users)
