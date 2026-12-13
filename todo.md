@@ -6,44 +6,51 @@ Due: Monday 2026-12-14
 - [x] Scaffolding: git, React + TS + Tailwind, Express + TS, Dockerfiles, compose with Postgres (hardened images)
 
 ## Database
-- [x] Schema: `tiers` (code, name, price_cents), `tickets` (id, tier_code, status available|held|sold, booking_id, held_until), `bookings` (id, user_id, idempotency_key UNIQUE, status pending|confirmed|failed, total_cents, created_at)
-- [x] Index on `tickets` to make "find available tickets in a tier" fast
-- [x] Seed: VIP $100, Front Row $50, GA $10 with fixed inventory (e.g. 100 / 500 / 5,000) — state the numbers as an assumption in the README
+- [x] Schema: `tiers` (code, name, price_cents), `tickets` = seats (id, tier_code, seat_row, seat_number, status available|held|sold, held_by, booking_id, held_until), `bookings` (id, user_id, idempotency_key UNIQUE, status pending|confirmed|failed, total_cents, created_at)
+- [x] One ticket per seat: UNIQUE (tier_code, seat_row, seat_number)
+- [x] Seed: VIP $100 (5 seats), Front Row $50 (10), General Admission $10 (50); small so the whole map fits on screen. State as an assumption in the README
 - [x] Run schema + seed on startup (or via an init script) so `docker compose up` works with no manual steps
 
 ## Backend
-- [x] `GET /api/tiers`: each tier with price and remaining count
-- [x] `POST /api/bookings`: body `{ userId, items: [{ tier, quantity }], simulatePaymentFailure? }`, `Idempotency-Key` header
-  - [x] Validate input (known tiers, quantity ≥ 1, a sensible per-tier cap)
+- [x] `GET /api/tiers`: each tier with price, remaining count and every seat's state (available / held / sold)
+- [x] Cart: `GET /api/carts/:userId`, `PUT` and `DELETE /api/carts/:userId/seats/:seatId`
+  - [x] Adding a seat is one conditional UPDATE: only an available (or expired-hold) seat matches, so exactly one user wins it; the rest get 409 `SEAT_TAKEN`
+  - [x] One timer per cart (`CART_HOLD_SECONDS`, default 10), set by the first seat and never extended
+  - [x] At most 4 seats per cart (409 `CART_FULL`); per-user advisory lock so the cap can't be raced
+- [x] `POST /api/bookings`: body `{ userId, seatIds, simulatePaymentFailure? }`, `Idempotency-Key` header
+  - [x] Validate input (positive seat ids, 1 to 4, no duplicates)
   - [x] Idempotency: insert booking with the key; on conflict, return the existing booking
-  - [x] Reserve (short transaction): per tier, `SELECT … LIMIT n FOR UPDATE SKIP LOCKED`, counting expired holds as available; mark tickets `held` with `held_until`; if any tier is short, roll back the whole order and return 409
+  - [x] Reserve (short transaction): move the seats from cart to checkout only if still in this user's unexpired cart, with a fresh payment hold; otherwise roll back and return 409 `NOT_IN_CART`
   - [x] Mock payment, outside any transaction; succeeds unless `simulatePaymentFailure` is set
-  - [x] Confirm (short transaction): tickets → `sold`, booking → `confirmed`; on failure tickets → `available`, booking → `failed`
+  - [x] Confirm (short transaction): seats → `sold`, booking → `confirmed`; on failure seats → `available`, booking → `failed`
   - [x] Server computes the total from its own prices, in integer cents
-  - [x] Clear error responses: 400 invalid, 409 not enough tickets, 402 payment failed
+  - [x] Clear error responses: 400 invalid, 404 unknown seat, 409 seat taken / cart full / not in cart, 402 payment failed
 - [x] Code comments explaining how double-booking is prevented (required by the brief)
 
 ## Frontend
-- [ ] Mock user picker (2–3 hardcoded users)
-- [ ] Tier cards: name, price, remaining count, quantity input; sold-out tiers disabled
-- [ ] Order total in USD
-- [ ] "Simulate payment failure" checkbox
-- [ ] Book button: generate an idempotency key per checkout attempt, disable while the request is in flight
-- [ ] Show the result: confirmation with ticket IDs, or a clear error (not enough left, payment failed, sold out)
-- [ ] Refetch availability after each booking
+- [x] Mock user picker (2–3 hardcoded users)
+- [x] Seat map per tier: available, in your cart, in someone else's cart, booked; polled every 2 s
+- [x] Cart with countdown, per-seat remove, total in USD
+- [x] "Simulate payment failure" checkbox
+- [x] Pay button: idempotency key per checkout attempt, reused only to retry an unknown outcome; disabled while in flight
+- [x] Show the result: confirmation with seats and ticket IDs, or a clear error (seat taken, cart full, hold ran out, payment failed)
+- [x] Server state through TanStack Query (polling, cache updates after every change)
 
 ## Tests
-- [ ] Concurrency test against real Postgres: 10 tickets, 100 parallel booking requests → exactly 10 succeed, nothing oversold
+- [ ] Concurrency test against real Postgres: 100 users try to hold the same seat at once → exactly one succeeds
+- [ ] Checkout race: a seat whose cart expired is taken by someone else → the original checkout fails, nothing sold twice
 - [ ] Idempotency test: same key twice → one booking (if time allows)
 
 ## README
 - [ ] Run steps, including `docker login dhi.io` before `docker compose up --build`
-- [ ] Assumptions (inventory sizes, single concert, mock users, USD only)
+- [ ] Assumptions (seat counts, single concert, mock users, USD only, 10 s demo hold)
 - [ ] Design decisions and trade-offs:
-  - [ ] Ticket rows + `SKIP LOCKED` vs. a single counter row (and `SKIP LOCKED`'s brief false "not enough tickets")
+  - [ ] Reading "no double booking" as unique seats; conditional UPDATE per seat; carts as row state, not a table
+  - [ ] Hoarding limits: shared cart timer, seat cap (and what a real site adds: cooldowns, queueing, bot checks)
   - [ ] Payment outside the transaction; hold expiry instead of a cleanup job
   - [ ] Idempotency keys
   - [ ] Raw SQL instead of an ORM
+  - [ ] TanStack Query for server state; polling instead of WebSockets/SSE
 - [ ] Concurrency section: how double-booking is prevented under race conditions
 - [ ] Scale and reliability (discussion only):
   - [ ] Reads cached briefly at a CDN/cache; bookings always go to the primary
