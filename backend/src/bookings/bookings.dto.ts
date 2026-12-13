@@ -1,24 +1,21 @@
 import { type } from 'arktype'
+import { MAX_CART_SEATS } from '../cart/cart.service.js'
+import { UserId } from '../common/user-id.js'
 
-/** Max tickets of one tier in a single booking. */
-export const MAX_PER_TIER = 4
-
-const BookingItem = type({
-  '+': 'reject',
-  tier: type('string.trim').to('1 <= string <= 32'),
-  quantity: `1 <= number.integer <= ${MAX_PER_TIER}`,
-})
-
-/** Body of `POST /api/bookings`. Tier codes are checked against the DB in the service. */
+/**
+ * Body of `POST /api/bookings`: buys seats from the user's cart.
+ * The seat ids are what the user saw in their cart; if any is no longer
+ * there (the timer ran out), the booking is refused rather than shrunk.
+ */
 export const CreateBooking = type({
   '+': 'reject',
-  userId: type('string.trim').to('1 <= string <= 64'),
-  items: BookingItem.array()
+  userId: UserId,
+  seatIds: type('number.integer > 0')
+    .array()
     .atLeastLength(1)
+    .atMostLength(MAX_CART_SEATS)
     .narrow(
-      (items, ctx) =>
-        new Set(items.map((i) => i.tier)).size === items.length ||
-        ctx.reject({ message: 'Each tier may appear only once' }),
+      (ids, ctx) => new Set(ids).size === ids.length || ctx.reject({ message: 'Each seat may appear only once' }),
     ),
   simulatePaymentFailure: 'boolean = false',
 })
@@ -32,5 +29,5 @@ export interface BookingView {
   status: 'pending' | 'confirmed' | 'failed'
   totalCents: number
   createdAt: string
-  tickets: { id: number; tier: string }[]
+  tickets: { id: number; tier: string; row: string; number: number }[]
 }

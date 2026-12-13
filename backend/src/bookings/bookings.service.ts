@@ -1,32 +1,33 @@
 /**
- * Booking flow and how double-booking is prevented.
+ * Checkout, and why a seat can never be sold twice.
  *
- * Every ticket is its own row, so "selling a ticket" means flipping one row's
- * status. A booking runs in three steps:
+ * Every ticket is one seat and one row. A seat only reaches checkout from the
+ * buyer's own cart (see cart.service.ts for how a seat gets into exactly one
+ * cart). Checkout then runs in three steps:
  *
  * 1. Reserve (short transaction)
  *    - Insert the booking with its `idempotency_key` (UNIQUE). A retry with the
  *      same key hits the constraint and gets the original booking instead of a
  *      second one. A concurrent retry blocks on the unique index until the first
  *      transaction commits or rolls back.
- *    - Per tier: `SELECT ... LIMIT n FOR UPDATE SKIP LOCKED`, then mark those rows
- *      `held` with this booking's id and a `held_until` deadline. Row locks
- *      guarantee two transactions can never pick the same ticket; `SKIP LOCKED`
- *      makes concurrent buyers take *different* rows instead of queueing.
- *    - If any tier comes up short, the whole transaction rolls back: no partial
- *      orders, no leftover holds, no booking row (the key can be retried).
+ *    - Move the seats from cart to checkout in one conditional UPDATE: only rows
+ *      still held by this user, still in the cart and not expired match. They
+ *      get this booking's id and a fresh payment deadline, so the cart timer
+ *      can't run out mid-payment. If any requested seat didn't match (its cart
+ *      timer ran out, or it was released and someone else took it), the whole
+ *      transaction rolls back: no partial bookings.
  *
  * 2. Charge (no transaction, no locks held): the slow external call cannot
- *    block other buyers. Holds keep the tickets out of everyone else's reach.
+ *    block anyone. The seats stay held by this booking while it runs.
  *
  * 3. Confirm or release (short transaction)
- *    - Success: `held` → `sold`, but only rows still owned by this booking. If a
- *      hold expired and another buyer took the ticket, the row count won't match,
- *      so the booking fails instead of selling a ticket twice.
- *    - Failure: this booking's holds → `available`, booking → `failed`.
+ *    - Success: `held` -> `sold`, but only rows still owned by this booking. If
+ *      the payment deadline passed and someone else took a seat, the row count
+ *      won't match, so the booking fails instead of selling a seat twice.
+ *    - Failure: this booking's seats -> `available`, booking -> `failed`.
  *
- * Expired holds (e.g. the server died mid-payment) count as available, so they
- * are reclaimed by the next reservation without a cleanup job.
+ * An expired hold counts as available everywhere, so a server that dies
+ * mid-payment strands nothing: the seats free themselves at the deadline.
  */
 import { HttpStatus, Inject, Injectable } from '@nestjs/common'
 import type pg from 'pg'
@@ -36,8 +37,8 @@ import { transaction } from '../database/transaction.js'
 import { PaymentService } from '../payments/payment.service.js'
 import type { BookingView, CreateBookingDto } from './bookings.dto.js'
 
-/** How long reserved tickets stay held while payment runs. */
-export const HOLD_DURATION = '5 minutes'
+/** How long seats stay held once checkout starts, to cover the payment call. */
+export const PAYMENT_HOLD = '1 minute'
 
 interface BookingRow {
   id: string
@@ -48,7 +49,7 @@ interface BookingRow {
 }
 
 type Reservation =
-  | { kind: 'new'; bookingId: string; totalCents: number; ticketCount: number }
+  | { kind: 'new'; bookingId: string; totalCents: number }
   | { kind: 'existing'; booking: BookingRow; totalCents: number }
 
 /** Thrown inside the confirm transaction when some holds were lost. */
@@ -62,10 +63,10 @@ export class BookingsService {
   ) {}
 
   /**
-   * Books tickets atomically: all requested tiers or nothing.
+   * Buys every requested seat from the user's cart, or none.
    * @param idempotencyKey Client key; a repeat returns the original booking.
-   * @throws {ApiException} 400 unknown tier; 402 payment declined;
-   *   409 not enough tickets, hold expired, or same key still in progress;
+   * @throws {ApiException} 400 unknown seat; 402 payment declined;
+   *   409 seats no longer in the cart, hold expired, or same key still in progress;
    *   422 key reused for a different request.
    */
   async create(idempotencyKey: string, dto: CreateBookingDto): Promise<BookingView> {
@@ -74,7 +75,7 @@ export class BookingsService {
       return this.replay(reservation.booking, dto.userId, reservation.totalCents)
     }
 
-    const { bookingId, totalCents, ticketCount } = reservation
+    const { bookingId, totalCents } = reservation
     // Deliberately outside any transaction; if this throws, the holds simply expire.
     const paid = await this.payments.charge({
       bookingId,
@@ -83,31 +84,32 @@ export class BookingsService {
     })
     if (!paid) {
       await this.release(bookingId)
-      throw new ApiException(HttpStatus.PAYMENT_REQUIRED, 'PAYMENT_FAILED', 'Payment was declined; no tickets were booked', {
+      throw new ApiException(HttpStatus.PAYMENT_REQUIRED, 'PAYMENT_FAILED', 'Payment was declined; no seats were booked', {
         bookingId,
       })
     }
 
-    await this.confirm(bookingId, ticketCount)
+    await this.confirm(bookingId, dto.seatIds.length)
     return this.findView(bookingId)
   }
 
-  /** Step 1: insert the booking and hold tickets for every tier, or roll back. */
+  /** Step 1: insert the booking and move the seats from cart to checkout, or roll back. */
   private reserve(idempotencyKey: string, dto: CreateBookingDto): Promise<Reservation> {
     return transaction(this.db, async (client) => {
       // Total comes from server-side prices only, in integer cents.
-      const { rows: tiers } = await client.query<{ code: string; price_cents: number }>(
-        'SELECT code, price_cents FROM tiers WHERE code = ANY($1)',
-        [dto.items.map((i) => i.tier)],
+      const { rows: seats } = await client.query<{ id: string; price_cents: number }>(
+        `SELECT k.id, t.price_cents
+         FROM tickets k JOIN tiers t ON t.code = k.tier_code
+         WHERE k.id = ANY($1)`,
+        [dto.seatIds],
       )
-      const prices = new Map(tiers.map((t) => [t.code, t.price_cents]))
-      const unknown = dto.items.filter((i) => !prices.has(i.tier))
-      if (unknown.length > 0) {
-        throw new ApiException(HttpStatus.BAD_REQUEST, 'UNKNOWN_TIER', 'Unknown tier', {
-          tiers: unknown.map((i) => i.tier),
+      if (seats.length !== dto.seatIds.length) {
+        const known = new Set(seats.map((s) => Number(s.id)))
+        throw new ApiException(HttpStatus.BAD_REQUEST, 'UNKNOWN_SEAT', 'Unknown seat', {
+          seatIds: dto.seatIds.filter((id) => !known.has(id)),
         })
       }
-      const totalCents = dto.items.reduce((sum, i) => sum + prices.get(i.tier)! * i.quantity, 0)
+      const totalCents = seats.reduce((sum, s) => sum + s.price_cents, 0)
 
       // Idempotency: a duplicate key inserts nothing and we return the original.
       const inserted = await client.query<{ id: string }>(
@@ -126,56 +128,42 @@ export class BookingsService {
         return { kind: 'existing', booking: rows[0]!, totalCents }
       }
 
-      for (const item of dto.items) {
-        // Row locks + SKIP LOCKED: concurrent buyers never pick the same ticket.
-        // `status <> 'sold'` lets the planner use the partial index.
-        const { rowCount } = await client.query(
-          `WITH picked AS (
-             SELECT id FROM tickets
-             WHERE tier_code = $1
-               AND status <> 'sold'
-               AND (status = 'available' OR held_until < now())
-             ORDER BY id
-             LIMIT $2
-             FOR UPDATE SKIP LOCKED
-           )
-           UPDATE tickets t
-           SET status = 'held', booking_id = $3, held_until = now() + $4::interval
-           FROM picked
-           WHERE t.id = picked.id`,
-          [item.tier, item.quantity, bookingId, HOLD_DURATION],
-        )
-        // Short on any tier: throwing rolls back the booking and every hold.
-        // `available` may briefly undercount: rows locked by buyers who later roll back are skipped.
-        if ((rowCount ?? 0) < item.quantity) {
-          throw new ApiException(HttpStatus.CONFLICT, 'INSUFFICIENT_INVENTORY', `Not enough ${item.tier} tickets left`, {
-            tier: item.tier,
-            requested: item.quantity,
-            available: rowCount ?? 0,
-          })
-        }
+      // Cart -> checkout. Matches only seats this user still holds in an unexpired cart;
+      // the row locks this takes make a concurrent claim on the same seat wait and then miss.
+      const { rows: moved } = await client.query<{ id: string }>(
+        `UPDATE tickets
+         SET booking_id = $1, held_until = now() + $4::interval
+         WHERE id = ANY($2)
+           AND status = 'held'
+           AND held_by = $3
+           AND booking_id IS NULL
+           AND held_until > now()
+         RETURNING id`,
+        [bookingId, dto.seatIds, dto.userId, PAYMENT_HOLD],
+      )
+      if (moved.length !== dto.seatIds.length) {
+        // Throwing rolls back the booking row too, so the key can be retried.
+        const held = new Set(moved.map((m) => Number(m.id)))
+        throw new ApiException(HttpStatus.CONFLICT, 'NOT_IN_CART', 'Some seats are no longer in your cart', {
+          seatIds: dto.seatIds.filter((id) => !held.has(id)),
+        })
       }
 
-      return {
-        kind: 'new',
-        bookingId,
-        totalCents,
-        ticketCount: dto.items.reduce((n, i) => n + i.quantity, 0),
-      }
+      return { kind: 'new', bookingId, totalCents }
     })
   }
 
-  /** Step 3a: held → sold, only for rows this booking still owns. */
-  private async confirm(bookingId: string, ticketCount: number) {
+  /** Step 3a: held -> sold, only for rows this booking still owns. */
+  private async confirm(bookingId: string, seatCount: number) {
     try {
       await transaction(this.db, async (client) => {
         const { rowCount } = await client.query(
-          `UPDATE tickets SET status = 'sold', held_until = NULL
+          `UPDATE tickets SET status = 'sold', held_by = NULL, held_until = NULL
            WHERE booking_id = $1 AND status = 'held'`,
           [bookingId],
         )
         // A hold expired and was taken by someone else: never sell it twice.
-        if (rowCount !== ticketCount) throw new HoldLostError()
+        if (rowCount !== seatCount) throw new HoldLostError()
         await client.query(`UPDATE bookings SET status = 'confirmed' WHERE id = $1`, [bookingId])
       })
     } catch (err) {
@@ -188,11 +176,11 @@ export class BookingsService {
     }
   }
 
-  /** Step 3b: return this booking's holds to the pool and mark it failed. */
+  /** Step 3b: put this booking's seats back on sale and mark it failed. */
   private async release(bookingId: string) {
     await transaction(this.db, async (client) => {
       await client.query(
-        `UPDATE tickets SET status = 'available', booking_id = NULL, held_until = NULL
+        `UPDATE tickets SET status = 'available', held_by = NULL, booking_id = NULL, held_until = NULL
          WHERE booking_id = $1 AND status = 'held'`,
         [bookingId],
       )
@@ -213,7 +201,7 @@ export class BookingsService {
       case 'confirmed':
         return this.findView(booking.id)
       case 'failed':
-        throw new ApiException(HttpStatus.PAYMENT_REQUIRED, 'PAYMENT_FAILED', 'This booking failed; no tickets were booked', {
+        throw new ApiException(HttpStatus.PAYMENT_REQUIRED, 'PAYMENT_FAILED', 'This booking failed; no seats were booked', {
           bookingId: booking.id,
         })
       case 'pending':
@@ -223,15 +211,15 @@ export class BookingsService {
     }
   }
 
-  /** Loads a booking with its tickets. */
+  /** Loads a booking with its seats. */
   private async findView(bookingId: string): Promise<BookingView> {
     const [{ rows: bookings }, { rows: tickets }] = await Promise.all([
       this.db.query<BookingRow>(
         'SELECT id, user_id, status, total_cents, created_at FROM bookings WHERE id = $1',
         [bookingId],
       ),
-      this.db.query<{ id: string; tier_code: string }>(
-        'SELECT id, tier_code FROM tickets WHERE booking_id = $1 ORDER BY id',
+      this.db.query<{ id: string; tier_code: string; seat_row: string; seat_number: number }>(
+        'SELECT id, tier_code, seat_row, seat_number FROM tickets WHERE booking_id = $1 ORDER BY id',
         [bookingId],
       ),
     ])
@@ -242,7 +230,7 @@ export class BookingsService {
       status: b.status,
       totalCents: b.total_cents,
       createdAt: b.created_at.toISOString(),
-      tickets: tickets.map((t) => ({ id: Number(t.id), tier: t.tier_code })),
+      tickets: tickets.map((t) => ({ id: Number(t.id), tier: t.tier_code, row: t.seat_row, number: t.seat_number })),
     }
   }
 }

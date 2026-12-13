@@ -23,25 +23,34 @@ CREATE TABLE bookings (
   created_at      timestamptz    NOT NULL DEFAULT now()
 );
 
--- One row per ticket: available -> held -> sold.
+-- One row per ticket, and every ticket is one seat: available -> held -> sold.
+-- `held` covers both stages of a hold:
+--   in a cart:   held_by set, booking_id NULL, held_until = the cart's deadline
+--   at checkout: held_by set, booking_id set,  held_until = the payment deadline
+-- A hold past its `held_until` counts as available, so abandoned carts and
+-- crashed checkouts free themselves without a cleanup job.
 CREATE TABLE tickets (
-  id         bigint        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  tier_code  text          NOT NULL REFERENCES tiers (code),
-  status     ticket_status NOT NULL DEFAULT 'available',
-  booking_id uuid          REFERENCES bookings (id),
-  held_until timestamptz,
+  id          bigint        GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  tier_code   text          NOT NULL REFERENCES tiers (code),
+  seat_row    text          NOT NULL,
+  seat_number integer       NOT NULL CHECK (seat_number > 0),
+  status      ticket_status NOT NULL DEFAULT 'available',
+  held_by     text,
+  booking_id  uuid          REFERENCES bookings (id),
+  held_until  timestamptz,
 
+  CONSTRAINT tickets_one_per_seat UNIQUE (tier_code, seat_row, seat_number),
   CONSTRAINT tickets_state_consistent CHECK (
-       (status = 'available' AND booking_id IS NULL     AND held_until IS NULL)
-    OR (status = 'held'      AND booking_id IS NOT NULL AND held_until IS NOT NULL)
-    OR (status = 'sold'      AND booking_id IS NOT NULL AND held_until IS NULL)
+       (status = 'available' AND held_by IS NULL     AND booking_id IS NULL     AND held_until IS NULL)
+    OR (status = 'held'      AND held_by IS NOT NULL                            AND held_until IS NOT NULL)
+    OR (status = 'sold'      AND held_by IS NULL     AND booking_id IS NOT NULL AND held_until IS NULL)
   )
 );
 
--- Available tickets per tier (expired holds are filtered at query time).
-CREATE INDEX tickets_unsold_by_tier
-  ON tickets (tier_code, id)
-  WHERE status <> 'sold';
+-- A user's cart.
+CREATE INDEX tickets_held_by
+  ON tickets (held_by)
+  WHERE status = 'held';
 
 -- Tickets of a booking.
 CREATE INDEX tickets_booking_id

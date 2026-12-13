@@ -24,6 +24,7 @@ services:
     environment:
       PORT: 3000
       DATABASE_URL: postgres://tickets:tickets@db:5432/tickets
+      CART_HOLD_SECONDS: 10
     ports:
       - "3000:3000"
     depends_on:

@@ -8,7 +8,7 @@ export class BookingsController {
   constructor(private readonly bookings: BookingsService) {}
 
   /**
-   * `POST /api/bookings`: books tickets across tiers, all or nothing.
+   * `POST /api/bookings`: buys seats from the user's cart, all or nothing.
    * Requires an `Idempotency-Key` header; repeats return the original result.
    * @returns 201 with the confirmed booking.
    */
