@@ -58,6 +58,7 @@ Due: Monday 2026-12-14
   - [ ] 99.99%: multi-AZ Postgres with synchronous standby and automatic failover, cross-region DR replica, browsing works if booking is down
   - [ ] 50k concurrent ≠ 50k TPS; waiting room for on-sale spikes; shard by `event_id` if needed
 - [ ] "What I deliberately didn't build" section
+- [ ] CI & supply chain section: what each workflow runs and when, failure policy (fixable CRITICAL only), `cosign verify` command for the GHCR images
 
 ## Housekeeping
 - [ ] Decide whether `assignment.pdf` should be in a public repo (it's committed in "Add task")
