@@ -37,9 +37,9 @@ Due: Monday 2026-12-14
 - [x] Server state through TanStack Query (polling, cache updates after every change)
 
 ## Tests
-- [ ] Concurrency test against real Postgres: 100 users try to hold the same seat at once → exactly one succeeds
-- [ ] Checkout race: a seat whose cart expired is taken by someone else → the original checkout fails, nothing sold twice
-- [ ] Idempotency test: same key twice → one booking (if time allows)
+- [x] Concurrency test against real Postgres: 100 users try to hold the same seat at once → exactly one succeeds
+- [x] Checkout race: a seat whose cart expired is taken by someone else → the original checkout fails, nothing sold twice
+- [x] Idempotency test: same key twice → one booking (if time allows)
 
 ## README
 - [ ] Run steps, including `docker login dhi.io` before `docker compose up --build`
