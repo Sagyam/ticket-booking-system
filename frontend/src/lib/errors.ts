@@ -40,6 +40,11 @@ export function describeCheckoutFailure(error: unknown, request: BookingRequest)
         title: 'Still processing',
         body: 'This booking hasn’t finished yet. Wait a few seconds, then press Pay again to see the result.',
       }
+    case 'BOOKING_INTERRUPTED':
+      return {
+        title: 'That booking was interrupted',
+        body: 'It never finished, so no seats were booked. Pick seats and try again.',
+      }
   }
 
   if (error.status >= 500) {

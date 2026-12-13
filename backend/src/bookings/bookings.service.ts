@@ -30,6 +30,9 @@
  *
  * An expired hold counts as available everywhere, so a server that dies
  * mid-payment strands nothing: the seats free themselves at the deadline.
+ * The booking is left `pending`, and a retry tells the two cases apart by its
+ * holds: with a live hold the payment may still land (409 `BOOKING_IN_PROGRESS`),
+ * without one nothing can finish it (409 `BOOKING_INTERRUPTED`).
  */
 import { HttpStatus, Inject, Injectable } from '@nestjs/common'
 import type pg from 'pg'
@@ -69,8 +72,8 @@ export class BookingsService {
    * Buys every requested seat from the user's cart, or none.
    * @param idempotencyKey Client key; a repeat of the same request returns the original booking.
    * @throws {ApiException} 400 unknown seat; 402 payment declined;
-   *   409 seats no longer in the cart, hold expired, or same key still in progress;
-   *   422 key reused for a different request.
+   *   409 seats no longer in the cart, hold expired, same key still in progress,
+   *   or same key on a booking that never finished; 422 key reused for a different request.
    */
   async create(idempotencyKey: string, dto: CreateBookingDto): Promise<BookingView> {
     // Seat order is not part of the request, so compare and store them sorted.
@@ -212,10 +215,32 @@ export class BookingsService {
           bookingId: booking.id,
         })
       case 'pending':
-        throw new ApiException(HttpStatus.CONFLICT, 'BOOKING_IN_PROGRESS', 'This booking is still being processed', {
-          bookingId: booking.id,
-        })
+        // The hold is the authority, not the process: with a live hold the
+        // payment may still land, without one nothing can finish this booking.
+        if (await this.hasLiveHolds(booking.id)) {
+          throw new ApiException(HttpStatus.CONFLICT, 'BOOKING_IN_PROGRESS', 'This booking is still being processed', {
+            bookingId: booking.id,
+          })
+        }
+        throw new ApiException(
+          HttpStatus.CONFLICT,
+          'BOOKING_INTERRUPTED',
+          'This booking never finished; no seats were booked',
+          { bookingId: booking.id },
+        )
     }
+  }
+
+  /** Whether any seat is still held for this booking, i.e. its payment can still complete. */
+  private async hasLiveHolds(bookingId: string): Promise<boolean> {
+    const { rows } = await this.db.query<{ live: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM tickets
+         WHERE booking_id = $1 AND status = 'held' AND held_until > now()
+       ) AS live`,
+      [bookingId],
+    )
+    return rows[0]!.live
   }
 
   /** Loads a booking with its seats. */
