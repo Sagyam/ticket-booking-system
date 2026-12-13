@@ -138,7 +138,9 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <p className="container">Prices in US dollars. This is a demo checkout: no real payment is taken.</p>
+        <p className="container">
+          Prices in US dollars. This is a demo checkout: no real payment is taken. <a href="/docs/">API reference</a>
+        </p>
       </footer>
 
       {!checkout.isSuccess && (

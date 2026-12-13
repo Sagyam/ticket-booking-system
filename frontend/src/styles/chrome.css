@@ -1,0 +1,13 @@
+/* Page chrome shared by the booking page and the API reference (docs/). */
+@layer components {
+  /* Top bar */
+  .topbar { border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .topbar__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); min-height: 72px; padding-block: var(--space-sm); }
+  .wordmark { font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); line-height: 1; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  /* Quiet button */
+  .btn-quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-control); background: transparent; color: var(--color-ink); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .btn-quiet:active { transform: translateY(1px); }
+  .btn-quiet:disabled { opacity: 0.55; cursor: not-allowed; }
+  @media (hover: hover) { .btn-quiet:not(:disabled):hover { background: var(--color-paper-3); } }
+}

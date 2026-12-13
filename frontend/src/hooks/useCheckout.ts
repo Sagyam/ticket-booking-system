@@ -1,17 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { ApiError, createBooking, NetworkError, type BookingRequest } from '../lib/api'
+import { uuid } from '../lib/uuid'
 import { queryKeys } from './queries'
-
-/** A fresh UUID v4. Falls back to `getRandomValues` where `randomUUID` is missing (plain-HTTP origins). */
-function newIdempotencyKey(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  const b = crypto.getRandomValues(new Uint8Array(16))
-  b[6] = (b[6]! & 0x0f) | 0x40
-  b[8] = (b[8]! & 0x3f) | 0x80
-  const hex = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-}
 
 /** True when we can't know whether the server booked anything, so a retry must reuse the key. */
 function isOutcomeUnknown(error: unknown): boolean {
@@ -39,7 +30,7 @@ export function useCheckout(userId: string) {
     mutationFn: (request: BookingRequest) => {
       const fingerprint = JSON.stringify({ ...request, seatIds: request.seatIds.toSorted((a, b) => a - b) })
       if (attempt.current?.fingerprint !== fingerprint) {
-        attempt.current = { key: newIdempotencyKey(), fingerprint }
+        attempt.current = { key: uuid(), fingerprint }
       }
       return createBooking(attempt.current.key, request)
     },
