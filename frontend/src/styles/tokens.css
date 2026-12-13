@@ -1,0 +1,69 @@
+/*
+ * Box office: the house lights are down (an oxblood-black ground), and every
+ * tier is printed on its own colour of ticket stock. Marigold is the one
+ * signal, kept for the action and focus.
+ *
+ * Declared as a Tailwind theme so the tokens are CSS variables on :root and
+ * utilities (bg-paper, text-muted, font-display) when they're handy.
+ */
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+
+  /* Ground, darkest to lightest. */
+  --color-paper: oklch(17% 0.028 20);
+  --color-paper-2: oklch(21.5% 0.032 20);
+  --color-paper-3: oklch(26% 0.036 20);
+  --color-rule: oklch(36% 0.035 22);
+
+  /* Ink on the ground. */
+  --color-ink: oklch(94% 0.014 80);
+  --color-ink-2: oklch(84% 0.02 60);
+  --color-muted: oklch(73% 0.03 45);
+
+  /* The one signal: the pay button and the focus ring. */
+  --color-accent: oklch(81% 0.15 75);
+  --color-accent-hover: oklch(87% 0.13 80);
+  --color-accent-ink: oklch(21% 0.035 30);
+  --color-focus: oklch(83% 0.16 75);
+
+  --color-error: oklch(77% 0.14 28);
+
+  /* Ticket stock, one per tier, and the ink printed on it. */
+  --color-stock-rose: oklch(80% 0.085 5);
+  --color-stock-sea: oklch(84% 0.075 180);
+  --color-stock-bone: oklch(91% 0.03 85);
+  --color-stub-ink: oklch(22% 0.03 25);
+  --color-stub-ink-2: oklch(34% 0.04 25);
+
+  --font-display: "Antonio", "Arial Narrow", sans-serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, monospace;
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: var(--font-mono);
+
+  /* A 1.2 scale from a 16px body. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-4xl: 2.488rem;
+  --text-display: 3.583rem;
+}
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1200px; --gutter: 40px; --side: 22rem;
+  --radius-card: 6px; --radius-control: 4px; --rule-hair: 1px; --rule-bar: 2px;
+  --notch: 18px;
+  --z-base: 1; --z-raised: 10; --z-sticky: 200;
+}
+
+@media (max-width: 60rem) { :root { --gutter: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; } }
