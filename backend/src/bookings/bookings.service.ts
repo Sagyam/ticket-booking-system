@@ -6,10 +6,12 @@
  * cart). Checkout then runs in three steps:
  *
  * 1. Reserve (short transaction)
- *    - Insert the booking with its `idempotency_key` (UNIQUE). A retry with the
- *      same key hits the constraint and gets the original booking instead of a
- *      second one. A concurrent retry blocks on the unique index until the first
- *      transaction commits or rolls back.
+ *    - Insert the booking with its `idempotency_key`, unique per user, and the
+ *      `seat_ids` the key is spent on. A retry with the same key hits the
+ *      constraint and gets the original booking instead of a second one; a retry
+ *      that asks for different seats is refused rather than replayed. A
+ *      concurrent retry blocks on the unique index until the first transaction
+ *      commits or rolls back.
  *    - Move the seats from cart to checkout in one conditional UPDATE: only rows
  *      still held by this user, still in the cart and not expired match. They
  *      get this booking's id and a fresh payment deadline, so the cart timer
@@ -43,6 +45,7 @@ export const PAYMENT_HOLD = '1 minute'
 interface BookingRow {
   id: string
   user_id: string
+  seat_ids: number[]
   status: BookingView['status']
   total_cents: number
   created_at: Date
@@ -50,7 +53,7 @@ interface BookingRow {
 
 type Reservation =
   | { kind: 'new'; bookingId: string; totalCents: number }
-  | { kind: 'existing'; booking: BookingRow; totalCents: number }
+  | { kind: 'existing'; booking: BookingRow }
 
 /** Thrown inside the confirm transaction when some holds were lost. */
 class HoldLostError extends Error {}
@@ -64,15 +67,17 @@ export class BookingsService {
 
   /**
    * Buys every requested seat from the user's cart, or none.
-   * @param idempotencyKey Client key; a repeat returns the original booking.
+   * @param idempotencyKey Client key; a repeat of the same request returns the original booking.
    * @throws {ApiException} 400 unknown seat; 402 payment declined;
    *   409 seats no longer in the cart, hold expired, or same key still in progress;
    *   422 key reused for a different request.
    */
   async create(idempotencyKey: string, dto: CreateBookingDto): Promise<BookingView> {
-    const reservation = await this.reserve(idempotencyKey, dto)
+    // Seat order is not part of the request, so compare and store them sorted.
+    const seatIds = dto.seatIds.toSorted((a, b) => a - b)
+    const reservation = await this.reserve(idempotencyKey, dto.userId, seatIds)
     if (reservation.kind === 'existing') {
-      return this.replay(reservation.booking, dto.userId, reservation.totalCents)
+      return this.replay(reservation.booking, seatIds)
     }
 
     const { bookingId, totalCents } = reservation
@@ -89,43 +94,44 @@ export class BookingsService {
       })
     }
 
-    await this.confirm(bookingId, dto.seatIds.length)
+    await this.confirm(bookingId, seatIds.length)
     return this.findView(bookingId)
   }
 
   /** Step 1: insert the booking and move the seats from cart to checkout, or roll back. */
-  private reserve(idempotencyKey: string, dto: CreateBookingDto): Promise<Reservation> {
+  private reserve(idempotencyKey: string, userId: string, seatIds: number[]): Promise<Reservation> {
     return transaction(this.db, async (client) => {
       // Total comes from server-side prices only, in integer cents.
       const { rows: seats } = await client.query<{ id: string; price_cents: number }>(
         `SELECT k.id, t.price_cents
          FROM tickets k JOIN tiers t ON t.code = k.tier_code
          WHERE k.id = ANY($1)`,
-        [dto.seatIds],
+        [seatIds],
       )
-      if (seats.length !== dto.seatIds.length) {
+      if (seats.length !== seatIds.length) {
         const known = new Set(seats.map((s) => Number(s.id)))
         throw new ApiException(HttpStatus.BAD_REQUEST, 'UNKNOWN_SEAT', 'Unknown seat', {
-          seatIds: dto.seatIds.filter((id) => !known.has(id)),
+          seatIds: seatIds.filter((id) => !known.has(id)),
         })
       }
       const totalCents = seats.reduce((sum, s) => sum + s.price_cents, 0)
 
-      // Idempotency: a duplicate key inserts nothing and we return the original.
+      // Idempotency: a key this user already spent inserts nothing and we return the original.
       const inserted = await client.query<{ id: string }>(
-        `INSERT INTO bookings (user_id, idempotency_key, total_cents)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (idempotency_key) DO NOTHING
+        `INSERT INTO bookings (user_id, idempotency_key, seat_ids, total_cents)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT ON CONSTRAINT bookings_one_key_per_user DO NOTHING
          RETURNING id`,
-        [dto.userId, idempotencyKey, totalCents],
+        [userId, idempotencyKey, seatIds, totalCents],
       )
       const bookingId = inserted.rows[0]?.id
       if (!bookingId) {
         const { rows } = await client.query<BookingRow>(
-          'SELECT id, user_id, status, total_cents, created_at FROM bookings WHERE idempotency_key = $1',
-          [idempotencyKey],
+          `SELECT id, user_id, seat_ids, status, total_cents, created_at
+           FROM bookings WHERE user_id = $1 AND idempotency_key = $2`,
+          [userId, idempotencyKey],
         )
-        return { kind: 'existing', booking: rows[0]!, totalCents }
+        return { kind: 'existing', booking: rows[0]! }
       }
 
       // Cart -> checkout. Matches only seats this user still holds in an unexpired cart;
@@ -139,13 +145,13 @@ export class BookingsService {
            AND booking_id IS NULL
            AND held_until > now()
          RETURNING id`,
-        [bookingId, dto.seatIds, dto.userId, PAYMENT_HOLD],
+        [bookingId, seatIds, userId, PAYMENT_HOLD],
       )
-      if (moved.length !== dto.seatIds.length) {
+      if (moved.length !== seatIds.length) {
         // Throwing rolls back the booking row too, so the key can be retried.
         const held = new Set(moved.map((m) => Number(m.id)))
         throw new ApiException(HttpStatus.CONFLICT, 'NOT_IN_CART', 'Some seats are no longer in your cart', {
-          seatIds: dto.seatIds.filter((id) => !held.has(id)),
+          seatIds: seatIds.filter((id) => !held.has(id)),
         })
       }
 
@@ -188,9 +194,10 @@ export class BookingsService {
     })
   }
 
-  /** Answers a repeated idempotency key with the original outcome. */
-  private async replay(booking: BookingRow, userId: string, totalCents: number): Promise<BookingView> {
-    if (booking.user_id !== userId || booking.total_cents !== totalCents) {
+  /** Answers a repeated idempotency key with the original outcome, if it was spent on these seats. */
+  private async replay(booking: BookingRow, seatIds: number[]): Promise<BookingView> {
+    const sameRequest = booking.seat_ids.length === seatIds.length && booking.seat_ids.every((id, i) => id === seatIds[i])
+    if (!sameRequest) {
       throw new ApiException(
         HttpStatus.UNPROCESSABLE_ENTITY,
         'IDEMPOTENCY_KEY_REUSED',
@@ -215,7 +222,7 @@ export class BookingsService {
   private async findView(bookingId: string): Promise<BookingView> {
     const [{ rows: bookings }, { rows: tickets }] = await Promise.all([
       this.db.query<BookingRow>(
-        'SELECT id, user_id, status, total_cents, created_at FROM bookings WHERE id = $1',
+        'SELECT id, user_id, seat_ids, status, total_cents, created_at FROM bookings WHERE id = $1',
         [bookingId],
       ),
       this.db.query<{ id: string; tier_code: string; seat_row: string; seat_number: number }>(

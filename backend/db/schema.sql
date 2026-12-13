@@ -13,14 +13,19 @@ CREATE TABLE tiers (
   price_cents integer NOT NULL CHECK (price_cents >= 0)
 );
 
--- Unique idempotency key: a retry returns the original booking.
+-- One idempotency key per user: a retry returns the original booking.
+-- `seat_ids` is what the key was spent on, so a retry that asks for different
+-- seats is caught as a different request instead of replaying the first one.
 CREATE TABLE bookings (
   id              uuid           PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id         text           NOT NULL,
-  idempotency_key text           NOT NULL UNIQUE,
+  idempotency_key text           NOT NULL,
+  seat_ids        integer[]      NOT NULL CHECK (cardinality(seat_ids) BETWEEN 1 AND 4),
   status          booking_status NOT NULL DEFAULT 'pending',
   total_cents     integer        NOT NULL CHECK (total_cents >= 0),
-  created_at      timestamptz    NOT NULL DEFAULT now()
+  created_at      timestamptz    NOT NULL DEFAULT now(),
+
+  CONSTRAINT bookings_one_key_per_user UNIQUE (user_id, idempotency_key)
 );
 
 -- One row per ticket, and every ticket is one seat: available -> held -> sold.
