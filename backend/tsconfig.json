@@ -5,6 +5,7 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "types": ["node"],
+    "typeRoots": ["./node_modules/@types"],
     "rootDir": "src",
     "outDir": "dist",
     "strict": true,
