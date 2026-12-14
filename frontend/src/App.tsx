@@ -72,14 +72,19 @@ export default function App() {
       <header className="topbar">
         <div className="container topbar__inner">
           <p className="wordmark">Box office</p>
-          <UserPicker
-            value={userId}
-            disabled={checkout.isPending}
-            onChange={(id) => {
-              clearResults()
-              setUserId(id)
-            }}
-          />
+          <div className="topbar__actions">
+            <UserPicker
+              value={userId}
+              disabled={checkout.isPending}
+              onChange={(id) => {
+                clearResults()
+                setUserId(id)
+              }}
+            />
+            <a className="btn-quiet" href="/docs/">
+              API docs
+            </a>
+          </div>
         </div>
       </header>
 
