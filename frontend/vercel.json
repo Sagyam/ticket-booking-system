@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/api/:path*", "destination": "https://ticket-booking-api-tau.vercel.app/api/:path*" }]
+}
