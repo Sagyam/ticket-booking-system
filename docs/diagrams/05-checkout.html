@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout in three steps · Box office</title>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Azeret+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    body { background: #1a0a0a; color: #f0eae1; font-family: 'Figtree', system-ui, sans-serif; line-height: 1.55; padding: 64px 40px; -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a298; margin-bottom: 12px; }
+    h1 { font-family: 'Antonio', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(2rem, 3vw + 1rem, 3.583rem); line-height: 1; text-transform: uppercase; letter-spacing: -0.005em; }
+    .lede { max-width: 68ch; margin: 12px 0 40px; font-size: 1.2rem; color: #d5c8be; text-wrap: pretty; }
+    .figure { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    .source { margin-top: 24px; padding-top: 16px; border-top: 1px solid #4e3635; font-family: 'Azeret Mono', monospace; font-size: 0.8125rem; color: #b9a298; }
+    @media (max-width: 40rem) { body { padding: 40px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">05 / 06 · Sequence</p>
+    <h1>Checkout in three steps</h1>
+    <p class="lede">Two short transactions with the slow payment between them, so no lock is held while waiting on the provider. A retry with the same key replays the first result.</p>
+    <div class="figure">
+<svg viewBox="0 0 1200 776" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="checkout-title checkout-desc">
+<title id="checkout-title">Checkout in three steps</title>
+<desc id="checkout-desc">Sequence of POST /api/bookings: a short reserve transaction inserts the booking under its idempotency key and moves cart seats to it, the mock payment runs with no transaction or locks held, and a short confirm transaction sells only seats the booking still owns; a column lists the error returned when each step fails.</desc>
+<defs>
+<style>
+.nm{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.02em;fill:#f0eae1}
+.nm-l{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em;fill:#f0eae1}
+.sub{font-family:'Azeret Mono',monospace;font-size:9px;fill:#b9a298}
+.code{font-family:'Azeret Mono',monospace;font-size:12px;fill:#d5c8be}
+.lbl{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:0.06em;fill:#b9a298}
+.eb{font-family:'Azeret Mono',monospace;font-weight:500;font-size:8px;letter-spacing:0.16em;fill:#9a857c}
+.body{font-family:'Figtree',sans-serif;font-size:12px;fill:#d5c8be}
+.note{font-family:'Figtree',sans-serif;font-style:italic;font-size:14px;fill:#d5c8be}
+.col{font-family:'Figtree',sans-serif;font-size:12px;fill:#f0eae1}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9a298"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f9b13e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#93dbcc"/></marker>
+<marker id="arrow-error" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff8f81"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d5c8be"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#1a0a0a"/>
+<rect x="336" y="184" width="288" height="144" rx="4" fill="rgba(240,234,225,0.04)" stroke="rgba(240,234,225,0.22)" stroke-width="1"/>
+<rect x="372" y="176" width="104" height="16" rx="2" fill="#1a0a0a" stroke="rgba(240,234,225,0.22)" stroke-width="1"/>
+<text x="424.0" y="187" class="eb" text-anchor="middle" style="fill:#b9a298">TX 1 · RESERVE</text>
+<rect x="336" y="496" width="288" height="104" rx="4" fill="rgba(240,234,225,0.04)" stroke="rgba(240,234,225,0.22)" stroke-width="1"/>
+<rect x="372" y="488" width="104" height="16" rx="2" fill="#1a0a0a" stroke="rgba(240,234,225,0.22)" stroke-width="1"/>
+<text x="424.0" y="499" class="eb" text-anchor="middle" style="fill:#b9a298">TX 2 · CONFIRM</text>
+<line x1="120" y1="104" x2="120" y2="688" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="360" y1="104" x2="360" y2="688" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="600" y1="104" x2="600" y2="688" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="820" y1="104" x2="820" y2="688" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="48" y1="360" x2="1152" y2="360" stroke="rgba(240,234,225,0.35)" stroke-width="1.6" stroke-dasharray="6,4"/>
+<circle cx="40" cy="360" r="8" fill="#341d1d"/>
+<circle cx="1160" cy="360" r="8" fill="#341d1d"/>
+<rect x="620" y="352" width="200" height="16" rx="2" fill="#1a0a0a"/>
+<text x="720" y="363" class="lbl" text-anchor="middle" style="fill:#f9b13e">NO TRANSACTION · NO LOCKS HELD</text>
+<line x1="48" y1="472" x2="1152" y2="472" stroke="rgba(240,234,225,0.35)" stroke-width="1.6" stroke-dasharray="6,4"/>
+<circle cx="40" cy="472" r="8" fill="#341d1d"/>
+<circle cx="1160" cy="472" r="8" fill="#341d1d"/>
+<rect x="356" y="152" width="8" height="496" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="596" y="224" width="8" height="80" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="596" y="536" width="8" height="40" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="816" y="400" width="8" height="40" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<path d="M120,152 L356,152" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="182" y="116" width="112" height="28" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="238" y="127" class="lbl" text-anchor="middle" style="fill:#d5c8be">POST /API/BOOKINGS</text>
+<text x="238" y="139" class="lbl" text-anchor="middle" style="fill:#b9a298">Idempotency-Key: k</text>
+<path d="M364,224 L596,224" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="408" y="204" width="144" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="213" class="lbl" text-anchor="middle" style="fill:#b9a298">INSERT BOOKING (USER, K)</text>
+<path d="M364,264 L596,264" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="400" y="244" width="160" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="253" class="lbl" text-anchor="middle" style="fill:#b9a298">MOVE CART SEATS → B, +1 MIN</text>
+<path d="M596,304 L364,304" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="432" y="284" width="96" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="293" class="lbl" text-anchor="middle" style="fill:#b9a298">N ROWS · COMMIT</text>
+<path d="M364,400 L816,400" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<rect x="438" y="380" width="84" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="389" class="lbl" text-anchor="middle" style="fill:#d5c8be">CHARGE(TOTAL)</text>
+<path d="M816,440 L364,440" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="468" y="420" width="24" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="429" class="lbl" text-anchor="middle" style="fill:#b9a298">OK</text>
+<path d="M364,536 L596,536" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="414" y="516" width="132" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="525" class="lbl" text-anchor="middle" style="fill:#b9a298">SOLD WHERE BOOKING = B</text>
+<path d="M596,576 L364,576" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="424" y="556" width="112" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="480" y="565" class="lbl" text-anchor="middle" style="fill:#b9a298">N ROWS → CONFIRMED</text>
+<path d="M356,648 L120,648" fill="none" stroke="#f9b13e" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+<rect x="168" y="628" width="140" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="238" y="637" class="lbl" text-anchor="middle" style="fill:#f9b13e">201 · BOOKING CONFIRMED</text>
+<rect x="32" y="40" width="176" height="64" rx="6" fill="#1a0a0a"/>
+<rect x="32" y="40" width="176" height="64" rx="6" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="120" y="62" class="nm" text-anchor="middle">BROWSER</text>
+<text x="120" y="79" class="sub" text-anchor="middle">useCheckout hook</text>
+<text x="120" y="93" class="sub" text-anchor="middle">one key per attempt</text>
+<rect x="272" y="40" width="176" height="64" rx="6" fill="#1a0a0a"/>
+<rect x="272" y="40" width="176" height="64" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="360" y="69" class="nm" text-anchor="middle">API</text>
+<text x="360" y="86" class="sub" text-anchor="middle">BookingsService</text>
+<rect x="512" y="40" width="176" height="64" rx="6" fill="#1a0a0a"/>
+<rect x="512" y="40" width="176" height="64" rx="6" fill="rgba(240,234,225,0.05)" stroke="#b9a298" stroke-width="1"/>
+<text x="600" y="69" class="nm" text-anchor="middle">POSTGRES</text>
+<text x="600" y="86" class="sub" text-anchor="middle">tickets · bookings</text>
+<rect x="732" y="40" width="176" height="64" rx="6" fill="#1a0a0a"/>
+<rect x="732" y="40" width="176" height="64" rx="6" fill="rgba(240,234,225,0.03)" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="820" y="69" class="nm" text-anchor="middle">PAYMENT</text>
+<text x="820" y="86" class="sub" text-anchor="middle">mock · 100 ms</text>
+<text x="920" y="60" class="eb">IF NOT</text>
+<text x="920" y="80" class="sub">each step can stop the order</text>
+<line x1="920" y1="96" x2="1160" y2="96" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="920" y="227" class="lbl" style="fill:#d5c8be">KEY ALREADY SPENT</text>
+<text x="920" y="241" class="sub">replay the first outcome;</text>
+<text x="920" y="254" class="sub">422 if spent on other seats</text>
+<text x="920" y="307" class="lbl" style="fill:#ff8f81">409 NOT_IN_CART</text>
+<text x="920" y="321" class="sub">a seat left the cart:</text>
+<text x="920" y="334" class="sub">roll back, nothing booked</text>
+<text x="920" y="443" class="lbl" style="fill:#ff8f81">402 PAYMENT_FAILED</text>
+<text x="920" y="457" class="sub">release seats, booking failed</text>
+<text x="920" y="579" class="lbl" style="fill:#ff8f81">409 HOLD_EXPIRED</text>
+<text x="920" y="593" class="sub">a hold lapsed and was taken:</text>
+<text x="920" y="606" class="sub">release, never sell twice</text>
+<line x1="40" y1="720" x2="1160" y2="720" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="748" class="eb">LEGEND</text>
+<path d="M120,745 L148,745" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="160" y="748" class="lbl" style="fill:#d5c8be">HTTP</text>
+<path d="M216,745 L244,745" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<text x="256" y="748" class="lbl" style="fill:#d5c8be">Call</text>
+<path d="M312,745 L340,745" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="352" y="748" class="lbl" style="fill:#d5c8be">SQL</text>
+<path d="M404,745 L432,745" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<text x="444" y="748" class="lbl" style="fill:#d5c8be">Result</text>
+<path d="M512,745 L540,745" fill="none" stroke="#f9b13e" stroke-width="1.2" marker-end="url(#arrow-accent)"/>
+<text x="552" y="748" class="lbl" style="fill:#d5c8be">Booked</text>
+<rect x="620" y="738" width="24" height="14" rx="3" fill="rgba(240,234,225,0.04)" stroke="rgba(240,234,225,0.22)" stroke-width="1"/>
+<text x="656" y="748" class="lbl" style="fill:#d5c8be">Short transaction</text>
+<rect x="780" y="738" width="24" height="14" rx="3" fill="#ff8f81"/>
+<text x="816" y="748" class="lbl" style="fill:#d5c8be">Error returned</text>
+</svg>
+    </div>
+    <p class="source">Source: backend/src/bookings/bookings.service.ts · frontend/src/hooks/useCheckout.ts · backend/test/idempotency.test.ts</p>
+  </div>
+</body>
+</html>

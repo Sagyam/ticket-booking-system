@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How the app is built · Box office</title>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Azeret+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    body { background: #1a0a0a; color: #f0eae1; font-family: 'Figtree', system-ui, sans-serif; line-height: 1.55; padding: 64px 40px; -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a298; margin-bottom: 12px; }
+    h1 { font-family: 'Antonio', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(2rem, 3vw + 1rem, 3.583rem); line-height: 1; text-transform: uppercase; letter-spacing: -0.005em; }
+    .lede { max-width: 68ch; margin: 12px 0 40px; font-size: 1.2rem; color: #d5c8be; text-wrap: pretty; }
+    .figure { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    .source { margin-top: 24px; padding-top: 16px; border-top: 1px solid #4e3635; font-family: 'Azeret Mono', monospace; font-size: 0.8125rem; color: #b9a298; }
+    @media (max-width: 40rem) { body { padding: 40px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">01 / 06 · Architecture</p>
+    <h1>How the app is built</h1>
+    <p class="lede">A React page, a stateless NestJS API and one Postgres database. Every guarantee lives in the database, so the API can run as any number of instances.</p>
+    <div class="figure">
+<svg viewBox="0 0 1144 632" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+<title id="architecture-title">Box office system architecture</title>
+<desc id="architecture-desc">A React booking page calls a stateless NestJS API through a static host; the seat map, cart and checkout modules all go straight to Postgres, which is the only source of truth, and checkout calls a mock payment outside any transaction.</desc>
+<defs>
+<style>
+.nm{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.02em;fill:#f0eae1}
+.nm-l{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em;fill:#f0eae1}
+.sub{font-family:'Azeret Mono',monospace;font-size:9px;fill:#b9a298}
+.code{font-family:'Azeret Mono',monospace;font-size:12px;fill:#d5c8be}
+.lbl{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:0.06em;fill:#b9a298}
+.eb{font-family:'Azeret Mono',monospace;font-weight:500;font-size:8px;letter-spacing:0.16em;fill:#9a857c}
+.body{font-family:'Figtree',sans-serif;font-size:12px;fill:#d5c8be}
+.note{font-family:'Figtree',sans-serif;font-style:italic;font-size:14px;fill:#d5c8be}
+.col{font-family:'Figtree',sans-serif;font-size:12px;fill:#f0eae1}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9a298"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f9b13e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#93dbcc"/></marker>
+<marker id="arrow-error" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff8f81"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d5c8be"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#1a0a0a"/>
+<rect x="536" y="40" width="264" height="320" rx="8" fill="rgba(240,234,225,0.02)" stroke="rgba(240,234,225,0.14)" stroke-width="0.8"/>
+<rect x="548" y="44" width="152" height="12" rx="2" fill="#1a0a0a"/>
+<text x="624.0" y="53" class="eb" text-anchor="middle">NESTJS API · STATELESS</text>
+<path d="M224,204 L328,204" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="228" y="184" width="96" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="276" y="193" class="lbl" text-anchor="middle" style="fill:#b9a298">HTTP · POLL 2 S</text>
+<path d="M488,188 L516,188 Q524,188 524,180 L524,116 Q524,108 532,108 L560,108" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M488,204 L560,204" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M488,220 L516,220 Q524,220 524,228 L524,292 Q524,300 532,300 L560,300" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M776,108 L896,108" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="812" y="88" width="48" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="836" y="97" class="lbl" text-anchor="middle" style="fill:#b9a298">SELECT</text>
+<path d="M776,204 L896,204" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="792" y="184" width="88" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="836" y="193" class="lbl" text-anchor="middle" style="fill:#b9a298">UPDATE … WHERE</text>
+<path d="M776,300 L896,300" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="784" y="280" width="104" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="836" y="289" class="lbl" text-anchor="middle" style="fill:#b9a298">RESERVE · CONFIRM</text>
+<path d="M668,336 L668,392" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="676" y="358" width="116" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="682" y="367" class="lbl" style="fill:#b9a298">CHARGE · NO TX OPEN</text>
+<rect x="40" y="152" width="184" height="104" rx="6" fill="#1a0a0a"/>
+<rect x="40" y="152" width="184" height="104" rx="6" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="132" y="187" class="nm" text-anchor="middle">BOOKING PAGE</text>
+<text x="132" y="204" class="sub" text-anchor="middle">React 19 · Vite</text>
+<text x="132" y="218" class="sub" text-anchor="middle">TanStack Query cache</text>
+<text x="132" y="232" class="sub" text-anchor="middle">Swagger UI at /docs/</text>
+<rect x="328" y="168" width="160" height="72" rx="6" fill="#1a0a0a"/>
+<rect x="328" y="168" width="160" height="72" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="408" y="194" class="nm" text-anchor="middle">STATIC HOST</text>
+<text x="408" y="211" class="sub" text-anchor="middle">nginx · Vercel rewrite</text>
+<text x="408" y="225" class="sub" text-anchor="middle">/api/* → API</text>
+<rect x="560" y="72" width="216" height="72" rx="6" fill="#1a0a0a"/>
+<rect x="560" y="72" width="216" height="72" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="668" y="98" class="nm" text-anchor="middle">SEAT MAP</text>
+<text x="668" y="115" class="sub" text-anchor="middle">GET /api/tiers</text>
+<text x="668" y="129" class="sub" text-anchor="middle">expired holds read as free</text>
+<rect x="560" y="168" width="216" height="72" rx="6" fill="#1a0a0a"/>
+<rect x="560" y="168" width="216" height="72" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="668" y="194" class="nm" text-anchor="middle">CART</text>
+<text x="668" y="211" class="sub" text-anchor="middle">PUT · DELETE</text>
+<text x="668" y="225" class="sub" text-anchor="middle">/api/carts/:user/seats/:id</text>
+<rect x="560" y="264" width="216" height="72" rx="6" fill="#1a0a0a"/>
+<rect x="560" y="264" width="216" height="72" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="668" y="290" class="nm" text-anchor="middle">CHECKOUT</text>
+<text x="668" y="307" class="sub" text-anchor="middle">POST /api/bookings</text>
+<text x="668" y="321" class="sub" text-anchor="middle">Idempotency-Key header</text>
+<rect x="560" y="392" width="216" height="64" rx="6" fill="#1a0a0a"/>
+<rect x="560" y="392" width="216" height="64" rx="6" fill="rgba(240,234,225,0.03)" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="668" y="421" class="nm" text-anchor="middle">MOCK PAYMENT</text>
+<text x="668" y="438" class="sub" text-anchor="middle">100 ms · can be told to fail</text>
+<rect x="896" y="72" width="208" height="264" rx="6" fill="#1a0a0a"/>
+<rect x="896" y="72" width="208" height="264" rx="6" fill="rgba(249,177,62,0.12)" stroke="#f9b13e" stroke-width="1.2"/>
+<text x="1000" y="168" class="nm-l" text-anchor="middle">POSTGRES 18</text>
+<text x="1000" y="185" class="sub" text-anchor="middle">tiers · bookings · tickets</text>
+<text x="1000" y="199" class="sub" text-anchor="middle"></text>
+<text x="1000" y="213" class="sub" text-anchor="middle">one row per seat</text>
+<text x="1000" y="227" class="sub" text-anchor="middle">row locks settle races</text>
+<text x="1000" y="241" class="sub" text-anchor="middle">CHECK keeps states legal</text>
+<text x="1000" y="255" class="sub" text-anchor="middle">expired hold = available</text>
+<line x1="40" y1="488" x2="1104" y2="488" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="520" class="eb">LOCAL</text>
+<text x="120" y="520" class="sub" style="fill:#d5c8be" xml:space="preserve">docker compose:  nginx :8080  →  NestJS :3000  →  Postgres :5432  ·  read-only, non-root containers</text>
+<text x="40" y="544" class="eb">HOSTED</text>
+<text x="120" y="544" class="sub" style="fill:#d5c8be" xml:space="preserve">Vercel:  static site + rewrite of /api/*  →  NestJS as a Vercel function  →  managed Postgres</text>
+<line x1="40" y1="576" x2="1104" y2="576" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="604" class="eb">LEGEND</text>
+<rect x="120" y="594" width="24" height="14" rx="3" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="156" y="604" class="lbl" style="fill:#d5c8be">Client</text>
+<rect x="224" y="594" width="24" height="14" rx="3" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="260" y="604" class="lbl" style="fill:#d5c8be">Service</text>
+<rect x="332" y="594" width="24" height="14" rx="3" fill="rgba(249,177,62,0.12)" stroke="#f9b13e" stroke-width="1"/>
+<text x="368" y="604" class="lbl" style="fill:#d5c8be">Source of truth</text>
+<rect x="484" y="594" width="24" height="14" rx="3" fill="rgba(240,234,225,0.03)" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="520" y="604" class="lbl" style="fill:#d5c8be">Mock external</text>
+<path d="M624,601 L652,601" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="664" y="604" class="lbl" style="fill:#d5c8be">HTTP</text>
+<path d="M720,601 L748,601" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="760" y="604" class="lbl" style="fill:#d5c8be">SQL or in-process call</text>
+</svg>
+    </div>
+    <p class="source">Source: frontend/src/hooks/queries.ts · backend/src/app.module.ts · compose.yaml · frontend/vercel.json</p>
+  </div>
+</body>
+</html>

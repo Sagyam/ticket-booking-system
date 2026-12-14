@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two users, one seat, same moment · Box office</title>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Azeret+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    body { background: #1a0a0a; color: #f0eae1; font-family: 'Figtree', system-ui, sans-serif; line-height: 1.55; padding: 64px 40px; -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a298; margin-bottom: 12px; }
+    h1 { font-family: 'Antonio', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(2rem, 3vw + 1rem, 3.583rem); line-height: 1; text-transform: uppercase; letter-spacing: -0.005em; }
+    .lede { max-width: 68ch; margin: 12px 0 40px; font-size: 1.2rem; color: #d5c8be; text-wrap: pretty; }
+    .figure { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    .source { margin-top: 24px; padding-top: 16px; border-top: 1px solid #4e3635; font-family: 'Azeret Mono', monospace; font-size: 0.8125rem; color: #b9a298; }
+    @media (max-width: 40rem) { body { padding: 40px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">04 / 06 · Sequence</p>
+    <h1>Two users, one seat, same moment</h1>
+    <p class="lede">No read-then-write gap: the check and the claim are one statement, and Postgres decides who goes first. The loser re-checks the row and changes nothing.</p>
+    <div class="figure">
+<svg viewBox="0 0 1160 596" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="race-title race-desc">
+<title id="race-title">Two users click the same seat</title>
+<desc id="race-desc">Sequence in which users A and B claim seat 17 through two API instances at the same moment; Postgres gives the row lock to A, B re-checks the WHERE clause on the committed row, matches zero rows and gets 409 SEAT_TAKEN.</desc>
+<defs>
+<style>
+.nm{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.02em;fill:#f0eae1}
+.nm-l{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em;fill:#f0eae1}
+.sub{font-family:'Azeret Mono',monospace;font-size:9px;fill:#b9a298}
+.code{font-family:'Azeret Mono',monospace;font-size:12px;fill:#d5c8be}
+.lbl{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:0.06em;fill:#b9a298}
+.eb{font-family:'Azeret Mono',monospace;font-weight:500;font-size:8px;letter-spacing:0.16em;fill:#9a857c}
+.body{font-family:'Figtree',sans-serif;font-size:12px;fill:#d5c8be}
+.note{font-family:'Figtree',sans-serif;font-style:italic;font-size:14px;fill:#d5c8be}
+.col{font-family:'Figtree',sans-serif;font-size:12px;fill:#f0eae1}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9a298"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f9b13e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#93dbcc"/></marker>
+<marker id="arrow-error" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff8f81"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d5c8be"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#1a0a0a"/>
+<line x1="120" y1="96" x2="120" y2="384" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="340" y1="96" x2="340" y2="384" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="580" y1="96" x2="580" y2="384" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="820" y1="96" x2="820" y2="384" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="1040" y1="96" x2="1040" y2="384" stroke="rgba(240,234,225,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="336" y="144" width="8" height="192" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="816" y="144" width="8" height="192" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="576" y="192" width="8" height="96" rx="0" fill="#341d1d" stroke="#b9a298" stroke-width="0.8"/>
+<rect x="576" y="192" width="8" height="48" rx="0" fill="#f9b13e"/>
+<path d="M120,144 L336,144" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="164" y="124" width="128" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="228" y="133" class="lbl" text-anchor="middle" style="fill:#b9a298">PUT /carts/A/seats/17</text>
+<path d="M1040,144 L824,144" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="868" y="124" width="128" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="932" y="133" class="lbl" text-anchor="middle" style="fill:#b9a298">PUT /carts/B/seats/17</text>
+<path d="M344,192 L576,192" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="402" y="172" width="116" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="460" y="181" class="lbl" text-anchor="middle" style="fill:#b9a298">UPDATE … WHERE FREE</text>
+<path d="M816,192 L584,192" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="642" y="172" width="116" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="700" y="181" class="lbl" text-anchor="middle" style="fill:#b9a298">UPDATE … WHERE FREE</text>
+<text x="564" y="220" class="lbl" text-anchor="end" style="fill:#f9b13e">ROW LOCK: A</text>
+<path d="M576,240 L344,240" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="388" y="220" width="104" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="440" y="229" class="lbl" text-anchor="middle" style="fill:#d5c8be">A: 1 ROW · COMMIT</text>
+<text x="604" y="224" class="body" font-style="italic">B waits for A’s row lock,</text>
+<text x="604" y="240" class="body" font-style="italic">then re-checks WHERE</text>
+<text x="604" y="256" class="body" font-style="italic">on the committed row.</text>
+<path d="M584,288 L816,288" fill="none" stroke="#ff8f81" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-error)"/>
+<rect x="668" y="268" width="64" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="700" y="277" class="lbl" text-anchor="middle" style="fill:#ff8f81">B: 0 ROWS</text>
+<path d="M336,336 L120,336" fill="none" stroke="#93dbcc" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+<rect x="164" y="316" width="128" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="228" y="325" class="lbl" text-anchor="middle" style="fill:#d5c8be">200 · SEAT 17 IN CART</text>
+<path d="M824,336 L1040,336" fill="none" stroke="#ff8f81" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-error)"/>
+<rect x="888" y="316" width="88" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="932" y="325" class="lbl" text-anchor="middle" style="fill:#ff8f81">409 SEAT_TAKEN</text>
+<rect x="32" y="40" width="176" height="56" rx="6" fill="#1a0a0a"/>
+<rect x="32" y="40" width="176" height="56" rx="6" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="120" y="65" class="nm" text-anchor="middle">USER A</text>
+<text x="120" y="82" class="sub" text-anchor="middle">browser</text>
+<rect x="252" y="40" width="176" height="56" rx="6" fill="#1a0a0a"/>
+<rect x="252" y="40" width="176" height="56" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="340" y="65" class="nm" text-anchor="middle">API #1</text>
+<text x="340" y="82" class="sub" text-anchor="middle">NestJS instance</text>
+<rect x="492" y="40" width="176" height="56" rx="6" fill="#1a0a0a"/>
+<rect x="492" y="40" width="176" height="56" rx="6" fill="rgba(240,234,225,0.05)" stroke="#b9a298" stroke-width="1"/>
+<text x="580" y="65" class="nm" text-anchor="middle">POSTGRES</text>
+<text x="580" y="82" class="sub" text-anchor="middle">tickets row 17</text>
+<rect x="732" y="40" width="176" height="56" rx="6" fill="#1a0a0a"/>
+<rect x="732" y="40" width="176" height="56" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="820" y="65" class="nm" text-anchor="middle">API #2</text>
+<text x="820" y="82" class="sub" text-anchor="middle">NestJS instance</text>
+<rect x="952" y="40" width="176" height="56" rx="6" fill="#1a0a0a"/>
+<rect x="952" y="40" width="176" height="56" rx="6" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="1040" y="65" class="nm" text-anchor="middle">USER B</text>
+<text x="1040" y="82" class="sub" text-anchor="middle">browser</text>
+<rect x="40" y="408" width="1080" height="80" rx="6" fill="#261313" stroke="rgba(240,234,225,0.12)" stroke-width="1"/>
+<text x="1104" y="428" class="eb" text-anchor="end">THE WHOLE CLAIM IS ONE STATEMENT</text>
+<text x="64" y="448" class="code">UPDATE tickets SET status = &#x27;held&#x27;, held_by = $user, held_until = &lt;cart deadline&gt;</text>
+<text x="64" y="472" class="code" style="fill:#f9b13e">WHERE id = $seat AND (status = &#x27;available&#x27; OR (status = &#x27;held&#x27; AND held_until &lt;= now()))</text>
+<text x="40" y="516" class="body">100 users on one seat at once: exactly one 200 and 99 × 409 SEAT_TAKEN, whichever instance each request lands on (backend/test/concurrent-hold.test.ts).</text>
+<line x1="40" y1="540" x2="1120" y2="540" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="568" class="eb">LEGEND</text>
+<path d="M120,565 L148,565" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="160" y="568" class="lbl" style="fill:#d5c8be">HTTP call</text>
+<path d="M244,565 L272,565" fill="none" stroke="#93dbcc" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+<text x="284" y="568" class="lbl" style="fill:#d5c8be">HTTP reply</text>
+<path d="M372,565 L400,565" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="412" y="568" class="lbl" style="fill:#d5c8be">SQL</text>
+<path d="M464,565 L492,565" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<text x="504" y="568" class="lbl" style="fill:#d5c8be">SQL result</text>
+<path d="M592,565 L620,565" fill="none" stroke="#ff8f81" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow-error)"/>
+<text x="632" y="568" class="lbl" style="fill:#d5c8be">Lost the race</text>
+<rect x="736" y="558" width="8" height="14" rx="0" fill="#f9b13e"/>
+<text x="772" y="568" class="lbl" style="fill:#d5c8be">Row lock held</text>
+</svg>
+    </div>
+    <p class="source">Source: backend/src/cart/cart.service.ts · backend/test/concurrent-hold.test.ts</p>
+  </div>
+</body>
+</html>

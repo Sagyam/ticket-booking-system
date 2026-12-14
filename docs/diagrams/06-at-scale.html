@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The design at one million daily users · Box office</title>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Azeret+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    body { background: #1a0a0a; color: #f0eae1; font-family: 'Figtree', system-ui, sans-serif; line-height: 1.55; padding: 64px 40px; -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a298; margin-bottom: 12px; }
+    h1 { font-family: 'Antonio', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(2rem, 3vw + 1rem, 3.583rem); line-height: 1; text-transform: uppercase; letter-spacing: -0.005em; }
+    .lede { max-width: 68ch; margin: 12px 0 40px; font-size: 1.2rem; color: #d5c8be; text-wrap: pretty; }
+    .figure { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    .source { margin-top: 24px; padding-top: 16px; border-top: 1px solid #4e3635; font-family: 'Azeret Mono', monospace; font-size: 0.8125rem; color: #b9a298; }
+    @media (max-width: 40rem) { body { padding: 40px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">06 / 06 · Architecture · design only</p>
+    <h1>The design at one million daily users</h1>
+    <p class="lede">Not built: the design the brief asks for. Reads and writes take different paths, and the database still decides every seat.</p>
+    <div class="figure">
+<svg viewBox="0 0 1312 744" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="scale-title scale-desc">
+<title id="scale-title">The design at one million daily users</title>
+<desc id="scale-desc">Target architecture: fans read the seat map from an edge cache backed by read replicas, while holds and bookings pass a waiting room and a stateless API to PgBouncer and one write primary per event, with a synchronous standby and an async disaster-recovery replica.</desc>
+<defs>
+<style>
+.nm{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.02em;fill:#f0eae1}
+.nm-l{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em;fill:#f0eae1}
+.sub{font-family:'Azeret Mono',monospace;font-size:9px;fill:#b9a298}
+.code{font-family:'Azeret Mono',monospace;font-size:12px;fill:#d5c8be}
+.lbl{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:0.06em;fill:#b9a298}
+.eb{font-family:'Azeret Mono',monospace;font-weight:500;font-size:8px;letter-spacing:0.16em;fill:#9a857c}
+.body{font-family:'Figtree',sans-serif;font-size:12px;fill:#d5c8be}
+.note{font-family:'Figtree',sans-serif;font-style:italic;font-size:14px;fill:#d5c8be}
+.col{font-family:'Figtree',sans-serif;font-size:12px;fill:#f0eae1}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9a298"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f9b13e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#93dbcc"/></marker>
+<marker id="arrow-error" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff8f81"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d5c8be"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#1a0a0a"/>
+<rect x="816" y="40" width="480" height="512" rx="8" fill="rgba(240,234,225,0.02)" stroke="rgba(240,234,225,0.14)" stroke-width="0.8"/>
+<rect x="828" y="44" width="292" height="12" rx="2" fill="#1a0a0a"/>
+<text x="974.0" y="53" class="eb" text-anchor="middle">EVENT&#x27;S HOME REGION · SHARD BY EVENT_ID LATER</text>
+<path d="M120,188 L120,128 Q120,120 128,120 L264,120" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="164" y="100" width="56" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="192" y="109" class="lbl" text-anchor="middle" style="fill:#b9a298">SEAT MAP</text>
+<path d="M120,292 L120,352 Q120,360 128,360 L264,360" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<rect x="156" y="340" width="72" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="192" y="349" class="lbl" text-anchor="middle" style="fill:#d5c8be">HOLD · BOOK</text>
+<path d="M440,120 L520,120 Q528,120 528,128 L528,216 Q528,224 536,224 L560,224" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="458" y="100" width="52" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="484" y="109" class="lbl" text-anchor="middle" style="fill:#b9a298">ON MISS</text>
+<path d="M440,360 L520,360 Q528,360 528,352 L528,264 Q528,256 536,256 L560,256" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<rect x="456" y="340" width="56" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="484" y="349" class="lbl" text-anchor="middle" style="fill:#d5c8be">ADMITTED</text>
+<path d="M648,196 L648,128 Q648,120 656,120 L840,120" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<rect x="724" y="100" width="40" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="744" y="109" class="lbl" text-anchor="middle" style="fill:#b9a298">READS</text>
+<path d="M648,284 L648,352 Q648,360 656,360 L840,360" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<rect x="720" y="340" width="48" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="744" y="349" class="lbl" text-anchor="middle" style="fill:#d5c8be">WRITES</text>
+<path d="M1016,360 L1096,360" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<rect x="1032" y="340" width="48" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="1056" y="349" class="lbl" text-anchor="middle" style="fill:#d5c8be">POOLED</text>
+<path d="M1184,320 L1184,128 Q1184,120 1176,120 L1016,120" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<rect x="1072" y="226" width="104" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="1170" y="235" class="lbl" text-anchor="end" style="fill:#b9a298">ASYNC REPLICATION</text>
+<path d="M1184,400 L1184,456" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="1192" y="422" width="72" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="1198" y="431" class="lbl" style="fill:#b9a298">SYNC COMMIT</text>
+<rect x="40" y="188" width="160" height="104" rx="6" fill="#1a0a0a"/>
+<rect x="40" y="188" width="160" height="104" rx="6" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="120" y="223" class="nm" text-anchor="middle">FANS</text>
+<text x="120" y="240" class="sub" text-anchor="middle">~1M daily users</text>
+<text x="120" y="254" class="sub" text-anchor="middle">50k at peak</text>
+<text x="120" y="268" class="sub" text-anchor="middle">worldwide</text>
+<rect x="264" y="80" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="264" y="80" width="176" height="80" rx="6" fill="rgba(240,234,225,0.03)" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="352" y="110" class="nm" text-anchor="middle">EDGE CACHE</text>
+<text x="352" y="127" class="sub" text-anchor="middle">seat map · TTL 1 s</text>
+<text x="352" y="141" class="sub" text-anchor="middle">stale-while-revalidate</text>
+<rect x="264" y="320" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="264" y="320" width="176" height="80" rx="6" fill="rgba(240,234,225,0.02)" stroke="rgba(240,234,225,0.35)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="352" y="350" class="nm" text-anchor="middle">WAITING ROOM</text>
+<text x="352" y="367" class="sub" text-anchor="middle">on-sales only</text>
+<text x="352" y="381" class="sub" text-anchor="middle">admits at booking rate</text>
+<rect x="560" y="196" width="176" height="88" rx="6" fill="#1a0a0a"/>
+<rect x="560" y="196" width="176" height="88" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="648" y="230" class="nm" text-anchor="middle">BOOKING API</text>
+<text x="648" y="247" class="sub" text-anchor="middle">stateless · 3+ zones</text>
+<text x="648" y="261" class="sub" text-anchor="middle">in several regions</text>
+<rect x="840" y="80" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="840" y="80" width="176" height="80" rx="6" fill="rgba(240,234,225,0.05)" stroke="#b9a298" stroke-width="1"/>
+<text x="928" y="117" class="nm" text-anchor="middle">READ REPLICAS</text>
+<text x="928" y="134" class="sub" text-anchor="middle">cache misses only</text>
+<rect x="840" y="320" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="840" y="320" width="176" height="80" rx="6" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="928" y="357" class="nm" text-anchor="middle">PGBOUNCER</text>
+<text x="928" y="374" class="sub" text-anchor="middle">connection pool</text>
+<rect x="1096" y="320" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="1096" y="320" width="176" height="80" rx="6" fill="rgba(249,177,62,0.12)" stroke="#f9b13e" stroke-width="1.2"/>
+<text x="1184" y="350" class="nm" text-anchor="middle">WRITE PRIMARY</text>
+<text x="1184" y="367" class="sub" text-anchor="middle">one per event</text>
+<text x="1184" y="381" class="sub" text-anchor="middle">row locks decide</text>
+<rect x="1096" y="456" width="176" height="80" rx="6" fill="#1a0a0a"/>
+<rect x="1096" y="456" width="176" height="80" rx="6" fill="rgba(240,234,225,0.05)" stroke="#b9a298" stroke-width="1"/>
+<text x="1184" y="486" class="nm" text-anchor="middle">STANDBY</text>
+<text x="1184" y="503" class="sub" text-anchor="middle">sync · other zone</text>
+<text x="1184" y="517" class="sub" text-anchor="middle">+ async DR region</text>
+<line x1="40" y1="584" x2="1272" y2="584" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="616" class="nm">50,000 AT PEAK</text>
+<text x="40" y="640" class="body">Browsing is served from the edge cache. Only claims</text>
+<text x="40" y="658" class="body">reach the primary, and they contend only per seat.</text>
+<text x="464" y="616" class="nm">P95 UNDER 500 MS</text>
+<text x="464" y="640" class="body">Writes run in the event&#x27;s home region: one long-haul</text>
+<text x="464" y="658" class="body">round trip plus a few ~1 ms database round trips.</text>
+<text x="888" y="616" class="nm">99.99 % UPTIME</text>
+<text x="888" y="640" class="body">Three zones, a synchronous standby, idempotent retries</text>
+<text x="888" y="658" class="body">and stale-if-error browsing when booking is down.</text>
+<line x1="40" y1="688" x2="1272" y2="688" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="716" class="eb">LEGEND</text>
+<rect x="120" y="706" width="24" height="14" rx="3" fill="rgba(185,162,152,0.10)" stroke="#9a857c" stroke-width="1"/>
+<text x="156" y="716" class="lbl" style="fill:#d5c8be">Users</text>
+<rect x="216" y="706" width="24" height="14" rx="3" fill="rgba(240,234,225,0.03)" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="252" y="716" class="lbl" style="fill:#d5c8be">Edge</text>
+<rect x="308" y="706" width="24" height="14" rx="3" fill="rgba(240,234,225,0.02)" stroke="rgba(240,234,225,0.35)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="344" y="716" class="lbl" style="fill:#d5c8be">On-sales only</text>
+<rect x="448" y="706" width="24" height="14" rx="3" fill="#261313" stroke="rgba(240,234,225,0.7)" stroke-width="1"/>
+<text x="484" y="716" class="lbl" style="fill:#d5c8be">Service</text>
+<rect x="556" y="706" width="24" height="14" rx="3" fill="rgba(240,234,225,0.05)" stroke="#b9a298" stroke-width="1"/>
+<text x="592" y="716" class="lbl" style="fill:#d5c8be">Replica</text>
+<rect x="664" y="706" width="24" height="14" rx="3" fill="rgba(249,177,62,0.12)" stroke="#f9b13e" stroke-width="1"/>
+<text x="700" y="716" class="lbl" style="fill:#d5c8be">Write primary</text>
+<path d="M804,713 L832,713" fill="none" stroke="#93dbcc" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="844" y="716" class="lbl" style="fill:#d5c8be">Read path</text>
+<path d="M928,713 L956,713" fill="none" stroke="#d5c8be" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<text x="968" y="716" class="lbl" style="fill:#d5c8be">Write path</text>
+<path d="M1056,713 L1084,713" fill="none" stroke="#b9a298" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<text x="1096" y="716" class="lbl" style="fill:#d5c8be">Replication</text>
+</svg>
+    </div>
+    <p class="source">Source: README.md, “Scale and reliability”</p>
+  </div>
+</body>
+</html>

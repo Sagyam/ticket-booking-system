@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Three tables, one row per seat · Box office</title>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Azeret+Mono:wght@400;500&family=Figtree:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    body { background: #1a0a0a; color: #f0eae1; font-family: 'Figtree', system-ui, sans-serif; line-height: 1.55; padding: 64px 40px; -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'Azeret Mono', monospace; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: #b9a298; margin-bottom: 12px; }
+    h1 { font-family: 'Antonio', 'Arial Narrow', sans-serif; font-weight: 700; font-size: clamp(2rem, 3vw + 1rem, 3.583rem); line-height: 1; text-transform: uppercase; letter-spacing: -0.005em; }
+    .lede { max-width: 68ch; margin: 12px 0 40px; font-size: 1.2rem; color: #d5c8be; text-wrap: pretty; }
+    .figure { overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    .source { margin-top: 24px; padding-top: 16px; border-top: 1px solid #4e3635; font-family: 'Azeret Mono', monospace; font-size: 0.8125rem; color: #b9a298; }
+    @media (max-width: 40rem) { body { padding: 40px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">02 / 06 · Database schema</p>
+    <h1>Three tables, one row per seat</h1>
+    <p class="lede">Carts are not a table: a cart is the set of ticket rows a user holds right now. The constraints make an inconsistent seat impossible to store.</p>
+    <div class="figure">
+<svg viewBox="0 0 1280 544" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="schema-title schema-desc">
+<title id="schema-title">Box office database schema</title>
+<desc id="schema-desc">Three tables: tiers, tickets with one row per seat guarded by a unique seat key and a state CHECK constraint, and bookings with one booking per user and idempotency key; tickets reference both other tables.</desc>
+<defs>
+<style>
+.nm{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.02em;fill:#f0eae1}
+.nm-l{font-family:'Antonio','Arial Narrow',sans-serif;font-weight:700;font-size:20px;letter-spacing:0.02em;fill:#f0eae1}
+.sub{font-family:'Azeret Mono',monospace;font-size:9px;fill:#b9a298}
+.code{font-family:'Azeret Mono',monospace;font-size:12px;fill:#d5c8be}
+.lbl{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:0.06em;fill:#b9a298}
+.eb{font-family:'Azeret Mono',monospace;font-weight:500;font-size:8px;letter-spacing:0.16em;fill:#9a857c}
+.body{font-family:'Figtree',sans-serif;font-size:12px;fill:#d5c8be}
+.note{font-family:'Figtree',sans-serif;font-style:italic;font-size:14px;fill:#d5c8be}
+.col{font-family:'Figtree',sans-serif;font-size:12px;fill:#f0eae1}
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b9a298"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f9b13e"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#93dbcc"/></marker>
+<marker id="arrow-error" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#ff8f81"/></marker>
+<marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#d5c8be"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#1a0a0a"/>
+<path d="M440,112 L304,112" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="314" y="92" width="116" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="372" y="101" class="lbl" text-anchor="middle" style="fill:#b9a298">ON DELETE NO ACTION</text>
+<path d="M792,232 L928,232" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="802" y="212" width="116" height="12" rx="2" fill="#1a0a0a" class="mask"/>
+<text x="860" y="221" class="lbl" text-anchor="middle" style="fill:#b9a298">ON DELETE NO ACTION</text>
+<rect x="40" y="64" width="264" height="108" rx="6" fill="#1a0a0a"/>
+<rect x="40" y="64" width="264" height="108" rx="6" fill="#261313"/>
+<path d="M40,100 V70 Q40,64 46,64 H298 Q304,64 304,70 V100 Z" fill="rgba(240,234,225,0.06)"/>
+<text x="52" y="87" class="code" style="fill:#f0eae1">tiers</text>
+<rect x="248" y="76" width="44" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="0.8"/>
+<text x="270" y="85" class="eb" text-anchor="middle">TABLE</text>
+<line x1="40" y1="100" x2="304" y2="100" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="52" y="116" class="col">code</text>
+<rect x="176" y="106" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="188" y="115" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">PK</text>
+<text x="292" y="116" class="sub" text-anchor="end">text</text>
+<rect x="41" y="124" width="262" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="40" y1="124" x2="304" y2="124" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="52" y="140" class="col">name</text>
+<text x="292" y="140" class="sub" text-anchor="end">text</text>
+<line x1="40" y1="148" x2="304" y2="148" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="52" y="164" class="col">price_cents</text>
+<text x="292" y="164" class="sub" text-anchor="end">integer ≥ 0</text>
+<rect x="40" y="64" width="264" height="108" rx="6" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<rect x="440" y="40" width="352" height="404" rx="6" fill="#1a0a0a"/>
+<rect x="440" y="40" width="352" height="404" rx="6" fill="#261313"/>
+<path d="M440,76 V46 Q440,40 446,40 H786 Q792,40 792,46 V76 Z" fill="rgba(240,234,225,0.06)"/>
+<text x="452" y="63" class="code" style="fill:#f0eae1">tickets</text>
+<rect x="736" y="52" width="44" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="0.8"/>
+<text x="758" y="61" class="eb" text-anchor="middle">TABLE</text>
+<line x1="440" y1="76" x2="792" y2="76" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="92" class="col">id</text>
+<rect x="576" y="82" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="588" y="91" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">PK</text>
+<text x="780" y="92" class="sub" text-anchor="end">bigint identity</text>
+<rect x="441" y="100" width="350" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="440" y1="100" x2="792" y2="100" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="116" class="col">tier_code</text>
+<rect x="576" y="106" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="588" y="115" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">FK</text>
+<text x="780" y="116" class="sub" text-anchor="end">text</text>
+<line x1="440" y1="124" x2="792" y2="124" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="140" class="col">seat_row</text>
+<text x="780" y="140" class="sub" text-anchor="end">text</text>
+<rect x="441" y="148" width="350" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="440" y1="148" x2="792" y2="148" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="164" class="col">seat_number</text>
+<text x="780" y="164" class="sub" text-anchor="end">integer &gt; 0</text>
+<line x1="440" y1="172" x2="792" y2="172" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="188" class="col">status</text>
+<text x="780" y="188" class="sub" text-anchor="end">ticket_status</text>
+<rect x="441" y="196" width="350" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="440" y1="196" x2="792" y2="196" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="212" class="col">held_by</text>
+<text x="780" y="212" class="sub" text-anchor="end">text · null</text>
+<line x1="440" y1="220" x2="792" y2="220" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="236" class="col">booking_id</text>
+<rect x="576" y="226" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="588" y="235" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">FK</text>
+<text x="780" y="236" class="sub" text-anchor="end">uuid · null</text>
+<rect x="441" y="244" width="350" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="440" y1="244" x2="792" y2="244" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="452" y="260" class="col">held_until</text>
+<text x="780" y="260" class="sub" text-anchor="end">timestamptz · null</text>
+<rect x="441" y="268" width="350" height="108" rx="0" fill="rgba(249,177,62,0.12)"/>
+<line x1="440" y1="268" x2="792" y2="268" stroke="#f9b13e" stroke-width="1"/>
+<text x="452" y="285" class="eb" style="fill:#f9b13e">WHY A SEAT CAN&#x27;T BE SOLD TWICE</text>
+<text x="452" y="305" class="sub" style="fill:#d5c8be">UNIQUE (tier_code, seat_row, seat_number)</text>
+<text x="452" y="325" class="sub" style="fill:#d5c8be">CHECK available: holder, booking, deadline NULL</text>
+<text x="452" y="345" class="sub" style="fill:#d5c8be">CHECK held: holder and deadline set</text>
+<text x="452" y="365" class="sub" style="fill:#d5c8be">CHECK sold: booking set, holder and deadline NULL</text>
+<line x1="440" y1="376" x2="792" y2="376" stroke="rgba(240,234,225,0.2)" stroke-width="0.8"/>
+<text x="452" y="393" class="eb">PARTIAL INDEXES</text>
+<text x="452" y="413" class="sub" style="fill:#d5c8be">tickets_held_by (held_by) WHERE status = &#x27;held&#x27;</text>
+<text x="452" y="433" class="sub" style="fill:#d5c8be">tickets_booking_id (booking_id) WHERE NOT NULL</text>
+<rect x="440" y="40" width="352" height="404" rx="6" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<rect x="928" y="184" width="312" height="252" rx="6" fill="#1a0a0a"/>
+<rect x="928" y="184" width="312" height="252" rx="6" fill="#261313"/>
+<path d="M928,220 V190 Q928,184 934,184 H1234 Q1240,184 1240,190 V220 Z" fill="rgba(240,234,225,0.06)"/>
+<text x="940" y="207" class="code" style="fill:#f0eae1">bookings</text>
+<rect x="1184" y="196" width="44" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="0.8"/>
+<text x="1206" y="205" class="eb" text-anchor="middle">TABLE</text>
+<line x1="928" y1="220" x2="1240" y2="220" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="236" class="col">id</text>
+<rect x="1064" y="226" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="1076" y="235" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">PK</text>
+<text x="1228" y="236" class="sub" text-anchor="end">uuid</text>
+<rect x="929" y="244" width="310" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="928" y1="244" x2="1240" y2="244" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="260" class="col">user_id</text>
+<text x="1228" y="260" class="sub" text-anchor="end">text</text>
+<line x1="928" y1="268" x2="1240" y2="268" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="284" class="col">idempotency_key</text>
+<text x="1228" y="284" class="sub" text-anchor="end">text</text>
+<rect x="929" y="292" width="310" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="928" y1="292" x2="1240" y2="292" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="308" class="col">seat_ids</text>
+<text x="1228" y="308" class="sub" text-anchor="end">integer[] · 1 to 4</text>
+<line x1="928" y1="316" x2="1240" y2="316" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="332" class="col">status</text>
+<text x="1228" y="332" class="sub" text-anchor="end">booking_status</text>
+<rect x="929" y="340" width="310" height="24" rx="0" fill="rgba(240,234,225,0.025)"/>
+<line x1="928" y1="340" x2="1240" y2="340" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="356" class="col">total_cents</text>
+<text x="1228" y="356" class="sub" text-anchor="end">integer ≥ 0</text>
+<line x1="928" y1="364" x2="1240" y2="364" stroke="rgba(240,234,225,0.08)" stroke-width="0.8"/>
+<text x="940" y="380" class="col">created_at</text>
+<text x="1228" y="380" class="sub" text-anchor="end">timestamptz</text>
+<line x1="928" y1="388" x2="1240" y2="388" stroke="rgba(240,234,225,0.2)" stroke-width="0.8"/>
+<text x="940" y="405" class="eb">ONE BOOKING PER KEY</text>
+<text x="940" y="425" class="sub" style="fill:#d5c8be">UNIQUE (user_id, idempotency_key)</text>
+<rect x="928" y="184" width="312" height="252" rx="6" fill="none" stroke="rgba(240,234,225,0.3)" stroke-width="1"/>
+<text x="40" y="212" class="eb">SEED · ONE ROW PER SEAT</text>
+<rect x="40" y="224" width="264" height="28" rx="4" fill="#eea7b6"/>
+<text x="52" y="244" class="nm" style="fill:#271513">VIP</text>
+<text x="292" y="242" class="sub" text-anchor="end" style="fill:#4b302d">$100 · 5 seats</text>
+<rect x="40" y="260" width="264" height="28" rx="4" fill="#93dbcc"/>
+<text x="52" y="280" class="nm" style="fill:#271513">FRONT ROW</text>
+<text x="292" y="278" class="sub" text-anchor="end" style="fill:#4b302d">$50 · 10 seats</text>
+<rect x="40" y="296" width="264" height="28" rx="4" fill="#eae0cb"/>
+<text x="52" y="316" class="nm" style="fill:#271513">GENERAL ADMISSION</text>
+<text x="292" y="314" class="sub" text-anchor="end" style="fill:#4b302d">$10 · 50 seats</text>
+<text x="40" y="364" class="eb">ENUMS</text>
+<text x="40" y="384" class="sub" style="fill:#d5c8be">ticket_status: available | held | sold</text>
+<text x="40" y="404" class="sub" style="fill:#d5c8be">booking_status: pending | confirmed | failed</text>
+<line x1="40" y1="488" x2="1240" y2="488" stroke="rgba(240,234,225,0.12)" stroke-width="0.8"/>
+<text x="40" y="516" class="eb">LEGEND</text>
+<rect x="120" y="506" width="24" height="12" rx="2" fill="none" stroke="rgba(240,234,225,0.4)" stroke-width="0.8"/><text x="132" y="515" class="eb" text-anchor="middle" style="fill:#d5c8be" letter-spacing="0.08em">PK</text>
+<text x="156" y="516" class="lbl" style="fill:#d5c8be">Primary key</text>
+<path d="M248,513 L276,513" fill="none" stroke="#b9a298" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="288" y="516" class="lbl" style="fill:#d5c8be">Foreign key, child to parent</text>
+<rect x="472" y="506" width="24" height="14" rx="3" fill="rgba(249,177,62,0.12)" stroke="#f9b13e" stroke-width="1"/>
+<text x="508" y="516" class="lbl" style="fill:#d5c8be">The double-booking guard</text>
+<rect x="672" y="506" width="24" height="14" rx="3" fill="#eea7b6"/>
+<text x="708" y="516" class="lbl" style="fill:#d5c8be">Tier, on its ticket stock</text>
+</svg>
+    </div>
+    <p class="source">Source: backend/db/schema.sql · backend/db/seed.sql</p>
+  </div>
+</body>
+</html>
