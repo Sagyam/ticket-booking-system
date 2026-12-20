@@ -1,4 +1,4 @@
-FROM dhi.io/node:26.14.0-debian13-dev AS build
+FROM dhi.io/node:26.15.1-debian13-dev AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
